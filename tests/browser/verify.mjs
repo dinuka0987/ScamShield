@@ -1,0 +1,381 @@
+// Dependency-free real-browser checks using Chromium's DevTools protocol.
+// Start `npm start`, then run `node tests/browser/verify.mjs` (Node >=22).
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+
+const base = process.env.SCAMSHIELD_URL ?? 'http://127.0.0.1:3000/';
+assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(new URL(base).hostname), 'Use a local test server');
+assert.equal((await fetch(base)).status, 200, 'Start the documented local server first');
+const profile = await mkdtemp(join(tmpdir(), 'scamshield-browser-'));
+const artifacts = await mkdtemp(join(tmpdir(), 'scamshield-evidence-'));
+const browser = spawn(process.env.CHROMIUM_BIN ?? 'chromium', [
+  '--headless', '--no-sandbox', '--disable-dev-shm-usage', '--disable-background-networking',
+  '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0',
+  `--user-data-dir=${profile}`, 'about:blank',
+], { stdio: ['ignore', 'ignore', 'pipe'] });
+
+let socket;
+let serial = 0;
+const pending = new Map();
+const requests = [];
+const consoleCalls = [];
+const runtimeErrors = [];
+const dialogs = [];
+const storageWrites = [];
+let passed = 0;
+
+async function until(check, label) {
+  const deadline = Date.now() + 10_000;
+  while (Date.now() < deadline) {
+    if (await check()) return;
+    await delay(50);
+  }
+  throw new Error(`Timed out: ${label}`);
+}
+
+function send(method, params = {}) {
+  const id = ++serial;
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => { pending.delete(id); reject(new Error(`CDP timeout: ${method}`)); }, 10_000);
+    pending.set(id, {
+      resolve: value => { clearTimeout(timer); resolve(value); },
+      reject: error => { clearTimeout(timer); reject(error); },
+    });
+    socket.send(JSON.stringify({ id, method, params }));
+  });
+}
+
+async function evaluate(expression) {
+  const response = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+  assert.ok(!response.exceptionDetails, JSON.stringify(response.exceptionDetails));
+  return response.result.value;
+}
+
+async function fill({ text = '', url = '', expectedDomain = '' } = {}) {
+  await evaluate(`(() => {
+    const values = ${JSON.stringify({ message: text, website: url, 'expected-domain': expectedDomain })};
+    for (const [id, value] of Object.entries(values)) {
+      const field = document.getElementById(id);
+      field.value = value;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  })()`);
+}
+
+async function check(input) {
+  await fill(input);
+  await evaluate("document.querySelector('#check-button').click()");
+  return state();
+}
+
+function state() {
+  return evaluate(`(() => ({
+    level: document.querySelector('.concern')?.dataset.level ?? null,
+    result: document.querySelector('#result-content').textContent,
+    evidence: [...document.querySelectorAll('.evidence')].map(e => e.textContent),
+    sections: [...document.querySelectorAll('#result-content h3')].map(e => e.textContent),
+    errors: [...document.querySelectorAll('.field-error:not([hidden]), .validation-summary:not([hidden])')].map(e => e.textContent),
+    hostnames: [...document.querySelectorAll('.hostname')].map(e => e.textContent),
+    values: [...document.querySelectorAll('#check-form input, #check-form textarea')].map(e => e.value),
+    links: document.querySelectorAll('#result-content a').length,
+    announcement: document.querySelector('#announcements').textContent,
+    outputHidden: document.querySelector('#result-content').hidden,
+    focus: document.activeElement.id,
+  }))()`);
+}
+
+async function test(label, run) {
+  await run();
+  passed++;
+  console.log(`PASS ${label}`);
+}
+
+async function key(key, code, virtualKey) {
+  const params = { key, code, windowsVirtualKeyCode: virtualKey, nativeVirtualKeyCode: virtualKey };
+  const text = key === 'Enter' ? '\r' : key === ' ' ? ' ' : undefined;
+  await send('Input.dispatchKeyEvent', { ...params, type: 'keyDown', text, unmodifiedText: text });
+  await send('Input.dispatchKeyEvent', { ...params, type: 'keyUp' });
+}
+
+async function screenshot(name) {
+  const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+  await writeFile(join(artifacts, name), Buffer.from(data, 'base64'));
+}
+
+try {
+  const endpoint = await new Promise((resolve, reject) => {
+    let stderr = '';
+    const timer = setTimeout(() => reject(new Error('Chromium did not start')), 10_000);
+    browser.once('error', reject);
+    browser.once('exit', code => { clearTimeout(timer); reject(new Error(`Chromium exited ${code}`)); });
+    browser.stderr.on('data', data => {
+      stderr += data.toString();
+      const match = stderr.match(/DevTools listening on (ws:\/\/[^\s]+)/);
+      if (match) { clearTimeout(timer); resolve(new URL(match[1])); }
+    });
+  });
+  let target;
+  await until(async () => {
+    const targets = await (await fetch(`http://${endpoint.host}/json/list`)).json();
+    target = targets.find(item => item.type === 'page');
+    return Boolean(target);
+  }, 'Chromium page target');
+  socket = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
+  socket.onmessage = event => {
+    const message = JSON.parse(event.data);
+    if (message.id) {
+      const handler = pending.get(message.id);
+      if (!handler) return;
+      pending.delete(message.id);
+      if (message.error) handler.reject(new Error(message.error.message));
+      else handler.resolve(message.result);
+    }
+    if (message.method === 'Network.requestWillBeSent') requests.push(message.params.request.url);
+    if (message.method === 'Runtime.consoleAPICalled') consoleCalls.push(message.params.type);
+    if (message.method === 'Runtime.exceptionThrown') runtimeErrors.push(message.params.exceptionDetails.text);
+    if (message.method === 'Page.javascriptDialogOpening') {
+      dialogs.push(message.params.type);
+      send('Page.handleJavaScriptDialog', { accept: false }).catch(() => {});
+    }
+    if (message.method === 'DOMStorage.domStorageItemAdded' || message.method === 'DOMStorage.domStorageItemUpdated') storageWrites.push(message.method);
+  };
+  await send('Page.enable');
+  await send('Runtime.enable');
+  await send('Network.enable');
+  await send('DOMStorage.enable');
+  await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1080, deviceScaleFactor: 1, mobile: false });
+  const version = await send('Browser.getVersion');
+  console.log(`Browser: ${version.product}`);
+  await send('Page.navigate', { url: base });
+  await until(() => evaluate("document.querySelector('#check-button')?.disabled === false"), 'module startup');
+  await screenshot('desktop-empty.png');
+  const initialRequests = requests.length;
+
+  await test('message-only: real credential evidence, ordered result sections, live announcement', async () => {
+    const result = await check({ text: 'Please send your OTP now.' });
+    assert.equal(result.level, 'strong');
+    assert.ok(result.evidence.includes('send your OTP'));
+    assert.deepEqual(result.sections.slice(1, 4), ['What we spotted', 'Why it matters', 'What to do next']);
+    assert.match(result.announcement, /Strong warning signs/);
+    assert.match(result.result, /official app/);
+  });
+  await test('standalone deceptive URL: actual hostname, mismatch, no clickable URL', async () => {
+    const result = await check({ url: 'https://bank.example.evil.example/login', expectedDomain: 'bank.example' });
+    assert.equal(result.level, 'review');
+    assert.deepEqual(result.hostnames, ['bank.example.evil.example']);
+    assert.match(result.result, /Does not match/);
+    assert.match(result.result, /The website itself has not been verified\./);
+    assert.equal(result.links, 0);
+  });
+  await test('advertisement-only: strong offer result', async () => {
+    const result = await check({ text: 'Guaranteed 40% return. Pay an upfront registration fee today.' });
+    assert.equal(result.level, 'strong');
+    assert.match(result.result, /before paying/);
+  });
+  await test('protective reminder: no credential warning or claim of safety', async () => {
+    const result = await check({ text: 'Never share your OTP.' });
+    assert.equal(result.level, 'low');
+    assert.deepEqual(result.evidence, []);
+    assert.match(result.result, /This does not prove safety/);
+  });
+  await test('separate password request survives protective reminder', async () => {
+    const result = await check({ text: 'Never share your OTP. Send your password to our agent.' });
+    assert.equal(result.level, 'strong');
+    assert.ok(result.evidence.includes('Send your password'));
+  });
+  await test('empty input: actionable validation, no concern badge', async () => {
+    const result = await check();
+    assert.equal(result.level, null);
+    assert.ok(result.errors.length);
+    assert.match(result.result, /Check your input/);
+    assert.equal(result.focus, 'message');
+  });
+  await test('invalid standalone URL: field error, no reassuring verdict', async () => {
+    const result = await check({ url: 'not a valid website link' });
+    assert.equal(result.level, null);
+    assert.equal(await evaluate("document.querySelector('#website').getAttribute('aria-invalid')"), 'true');
+    assert.match(result.errors.join(' '), /complete URL/);
+    assert.equal(result.focus, 'website');
+  });
+  await test('invalid URL plus valid text: both field error and strong finding visible', async () => {
+    const result = await check({ text: 'Please send your OTP now.', url: 'not a valid website link' });
+    assert.equal(result.level, 'strong');
+    assert.ok(result.errors.length);
+    assert.ok(result.evidence.includes('send your OTP'));
+  });
+  await test('exact and legitimate subdomain matches remain qualified', async () => {
+    for (const hostname of ['bank.example', 'help.bank.example']) {
+      const result = await check({ url: `https://${hostname}/login`, expectedDomain: 'bank.example' });
+      assert.deepEqual(result.hostnames, [hostname]);
+      assert.match(result.result, /Matches the domain you entered/);
+      assert.match(result.result, /does not establish that a domain is official/);
+    }
+  });
+  await test('invalid expected domain still permits text analysis and shows field issue', async () => {
+    const result = await check({ text: 'Please send your OTP now.', expectedDomain: '*.bank.example' });
+    assert.equal(result.level, 'strong');
+    assert.equal(await evaluate("document.querySelector('#expected-domain').getAttribute('aria-invalid')"), 'true');
+  });
+  await test('all three examples replace fields and wait for Check', async () => {
+    const examples = {
+      message: ['Your account will be blocked. Send your OTP to our agent immediately.', '', ''],
+      website: ['', 'https://bank.example.evil.example/login', 'bank.example'],
+      advertisement: ['Guaranteed 40% return. Pay an upfront registration fee today.', '', ''],
+    };
+    for (const [name, values] of Object.entries(examples)) {
+      await evaluate(`document.querySelector('[data-example="${name}"]').click()`);
+      const result = await state();
+      assert.deepEqual(result.values, values);
+      assert.equal(result.outputHidden, true);
+      assert.deepEqual(result.errors, []);
+    }
+  });
+  await test('repeated checks and input edits remove stale evidence', async () => {
+    await check({ text: 'Please send your OTP now.' });
+    const ordinary = await check({ text: 'Your library book is ready for collection at the campus desk.' });
+    assert.equal(ordinary.level, 'low');
+    assert.ok(!ordinary.result.includes('send your OTP'));
+    await fill({ text: 'A new draft.' });
+    assert.equal((await state()).outputHidden, true);
+    assert.equal((await state()).result, '');
+  });
+  await test('Clear removes input, results, errors, hostnames and old evidence', async () => {
+    for (const input of [
+      { text: 'Please send your OTP now.', url: 'https://bank.example.evil.example', expectedDomain: 'bank.example' },
+      { url: 'not a valid website link' },
+    ]) {
+      await check(input);
+      await evaluate("document.querySelector('#clear-button').click()");
+      const result = await state();
+      assert.deepEqual(result.values, ['', '', '']);
+      assert.equal(result.result, '');
+      assert.deepEqual(result.errors, []);
+      assert.deepEqual(result.hostnames, []);
+      assert.equal(result.level, null);
+      assert.equal(result.focus, 'message');
+    }
+  });
+  await test('literal HTML-like input and URL evidence cannot insert markup or execute', async () => {
+    await check({ text: '<img src=x onerror=alert(1)> Please send your OTP now.' });
+    const url = 'https://bank.example/<img/src=x/onerror=alert(1)>';
+    const result = await check({ url, expectedDomain: 'other.example' });
+    assert.ok(result.evidence.includes(url));
+    assert.equal(await evaluate("document.querySelectorAll('#result-content img, #result-content script').length"), 0);
+    assert.deepEqual(dialogs, []);
+  });
+  await test('keyboard focus order, visible focus styling, Enter check and Space clear', async () => {
+    await fill({ text: 'Please send your OTP now.' });
+    await evaluate("document.querySelector('#message').focus()");
+    for (const expected of ['website', 'expected-domain', 'check-button']) {
+      await key('Tab', 'Tab', 9);
+      assert.equal((await state()).focus, expected);
+    }
+    assert.equal(await evaluate("getComputedStyle(document.activeElement).outlineStyle"), 'solid');
+    await key('Enter', 'Enter', 13);
+    assert.equal((await state()).level, 'strong');
+    assert.equal((await state()).focus, 'results-title');
+    await evaluate("document.querySelector('#check-button').focus()");
+    await key('Tab', 'Tab', 9);
+    assert.equal((await state()).focus, 'clear-button');
+    await key(' ', 'Space', 32);
+    assert.deepEqual((await state()).values, ['', '', '']);
+    await evaluate("document.querySelector('[data-example=message]').focus()");
+    await key('Enter', 'Enter', 13);
+    assert.match((await state()).values[0], /Your account will be blocked/);
+  });
+  await test('visible labels and live region are exposed in the accessibility tree', async () => {
+    await send('Accessibility.enable');
+    const { nodes } = await send('Accessibility.getFullAXTree');
+    for (const label of ['Paste message or ad', 'Website link', 'Expected official domain Optional']) {
+      assert.ok(nodes.some(n => n.role?.value === 'textbox' && n.name?.value === label), `Missing textbox: ${label}`);
+    }
+    assert.ok(nodes.some(n => n.role?.value === 'status'));
+  });
+  await test('field hints, placeholders, controls and all concern labels have readable contrast', async () => {
+    const contrast = () => evaluate(`(() => {
+      const rgb = value => value.match(/[\\d.]+/g).slice(0, 3).map(Number);
+      const luminance = values => values.map(v => {
+        v /= 255;
+        return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+      }).reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index], 0);
+      function ratio(a, b) {
+        const values = [luminance(rgb(a)), luminance(rgb(b))].sort((a, b) => b - a);
+        return (values[0] + .05) / (values[1] + .05);
+      }
+      function background(element) {
+        for (let current = element; current; current = current.parentElement) {
+          const value = getComputedStyle(current).backgroundColor;
+          if (value !== 'rgba(0, 0, 0, 0)' && value !== 'transparent') return value;
+        }
+        return 'rgb(255, 255, 255)';
+      }
+      const selectors = ['label', '.field-hint', '.optional', '.privacy-note', '.primary-button', '.clear-button', '.limitations', '.concern', '.comparison'];
+      const checks = [];
+      for (const element of document.querySelectorAll(selectors.join(','))) {
+        checks.push({ label: element.className || element.tagName, ratio: ratio(getComputedStyle(element).color, background(element)), minimum: 4.5 });
+      }
+      for (const element of document.querySelectorAll('input, textarea')) {
+        checks.push({ label: element.id + ' placeholder', ratio: ratio(getComputedStyle(element, '::placeholder').color, background(element)), minimum: 4.5 });
+        checks.push({ label: element.id + ' boundary', ratio: ratio(getComputedStyle(element).borderColor, background(element)), minimum: 3 });
+      }
+      return checks;
+    })()`);
+    for (const input of [
+      { text: 'Please send your OTP now.' },
+      { url: 'https://bank.example.evil.example', expectedDomain: 'bank.example' },
+      { text: 'Never share your OTP.' },
+    ]) {
+      await check(input);
+      for (const item of await contrast()) assert.ok(item.ratio >= item.minimum, `${item.label}: ${item.ratio}`);
+    }
+  });
+  await test('mobile/tablet/desktop layouts wrap long evidence without page overflow', async () => {
+    await check({ url: 'https://bank.example.evil.example/' + 'long-path-'.repeat(25), expectedDomain: 'bank.example' });
+    for (const width of [320, 375, 768, 1280]) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: width < 720 });
+      const dimensions = await evaluate('({ page: document.documentElement.scrollWidth, viewport: innerWidth })');
+      assert.ok(dimensions.page <= dimensions.viewport, `Overflow at ${width}: ${JSON.stringify(dimensions)}`);
+    }
+    // 640 CSS pixels represent the content width of a 1280px desktop at 200% zoom.
+    await send('Emulation.setDeviceMetricsOverride', { width: 640, height: 500, deviceScaleFactor: 2, mobile: false });
+    assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+    await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 900, deviceScaleFactor: 1, mobile: true });
+    await check({ text: 'Your account will be blocked. Send your OTP to our agent immediately.' });
+    await evaluate('scrollTo(0, 0)');
+    await screenshot('mobile-result.png');
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1080, deviceScaleFactor: 1, mobile: false });
+    await screenshot('desktop-result.png');
+  });
+  await test('analysis sends no requests, writes no storage and logs no input', async () => {
+    assert.equal(requests.length, initialRequests, 'Checking and editing must not trigger requests');
+    assert.ok(requests.every(url => new URL(url).origin === new URL(base).origin));
+    assert.deepEqual(storageWrites, []);
+    assert.deepEqual(consoleCalls, []);
+    assert.deepEqual(runtimeErrors, []);
+    const storage = await evaluate(`(async () => ({
+      local: localStorage.length, session: sessionStorage.length, cookies: document.cookie,
+      databases: await indexedDB.databases(), caches: await caches.keys()
+    }))()`);
+    assert.deepEqual(storage, { local: 0, session: 0, cookies: '', databases: [], caches: [] });
+    assert.deepEqual((await send('Storage.getCookies')).cookies, []);
+  });
+  await test('reload has no saved inputs or previous result', async () => {
+    await send('Page.reload', { ignoreCache: true });
+    await until(() => evaluate("document.querySelector('#check-button')?.disabled === false && document.readyState === 'complete'"), 'reload');
+    const result = await state();
+    assert.deepEqual(result.values, ['', '', '']);
+    assert.equal(result.result, '');
+  });
+  await writeFile(join(artifacts, 'results.json'), JSON.stringify({ browser: version.product, passed, requests, runtimeErrors, consoleCalls, dialogs, storageWrites }, null, 2));
+  console.log(`\n${passed} browser checks passed. Screenshots and results: ${artifacts}`);
+} finally {
+  socket?.close();
+  browser.kill('SIGTERM');
+  await delay(300);
+  await rm(profile, { recursive: true, force: true });
+}

@@ -7,12 +7,14 @@ are visible, and what is a safe next step?” ScamShield offers local,
 explainable checks. It cannot certify that a person, offer, or website is safe.
 All examples below are fictional; `.example` domains are reserved examples.
 
-## Readiness gate
+## Readiness
 
-Do not present mock results. Member 1 must publish `src/analysis/analyze.js`.
-Run the independent acceptance checks against that real export before
-building and rehearsing the website. As of this handoff the published
-baseline contains setup only, so the website demonstration is **not ready**.
+The website imports Member 1's real `src/analysis/analyze.js`. The core and
+independent acceptance tests passed before frontend implementation. The final
+checker passed 35 automated tests and 20 Chromium browser checks. Results and
+remaining manual checks are recorded in `tests/browser/results.md`.
+Run `npm test`, `npm start`, and `node tests/browser/verify.mjs` before rehearsal.
+Keep the local server running while using the page. No mock results are used.
 
 ## Presentation and Q&A (4–5 minutes total)
 
@@ -22,7 +24,8 @@ and reserve the final 30 minutes for integration, tests, rehearsal, and submissi
 
 1. **0:00–0:25 — Problem and privacy.** Explain the decision above. Analysis
    stays in the browser, with no account, runtime AI, submitted-link fetching,
-   or saved history. These claims must be checked in the finished website.
+   or saved history. Browser verification observed no requests during analysis,
+   no persisted input, and only local application files loaded.
 2. **0:25–1:10 — Message.** Use the Message example:
    `Your account will be blocked. Send your OTP to our agent immediately.`
    Expect a strong credential warning with exact input evidence, an
@@ -50,6 +53,7 @@ and reserve the final 30 minutes for integration, tests, rehearsal, and submissi
 - Complete `tests/browser/checklist.md` against the actual website.
 - Check a narrow viewport and keyboard use; keep links non-clickable.
 - Use the three exact fictional examples above consistently.
-- Rehearse without external network access; do not claim this was verified
-  until the finished website passes the network and persistence checks.
+- Rehearse the exact sequence and keep network/storage panels available if
+  asked about privacy. Automated browser checks verified no analysis-related
+  requests or stored input; do not claim offline installation or a service worker.
 - Member 1 integrates the PR after checking the latest `main` and running tests.
