@@ -75,6 +75,23 @@ input:focus, textarea:focus { border-color: var(--accent); }
 input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--error); }
 .field-hint { color: var(--muted); font-size: 11px; line-height: 1.6; margin: 8px 0 0; }
 .field-limit { display: block; margin-top: 4px; }
+.input-modes { display: flex; gap: 5px; padding: 4px; margin-bottom: 20px; background: #0c1727; border: 1px solid #485b78; border-radius: 11px; }
+.input-modes button { flex: 1; min-width: 0; padding: 9px 5px; border: 1px solid transparent; background: transparent; color: #bdcce3; font-size: 12px; }
+.input-modes button[aria-pressed="true"] { background: #21483f; border-color: #558c7c; color: #beffe7; font-weight: 650; }
+.input-modes button:hover { background: #23374b; }
+.image-panel, .email-panel { padding: 15px; margin-bottom: 20px; border: 1px solid #47627a; border-radius: 12px; background: #14273a; }
+.image-panel h3 { font-size: 14px; margin: 0 0 8px; }
+.image-panel > p, .email-panel > p { font-size: 12px; line-height: 1.7; margin: 0 0 12px; color: #c4d1e4; }
+.image-panel > .field-error { color: var(--error); margin: 10px 0 0; }
+input[type="file"] { font-size: 12px; }
+input::file-selector-button { border: 1px solid #6c86a3; border-radius: 5px; background: #263f58; color: #eef4ff; padding: 7px; margin-right: 8px; cursor: pointer; }
+#image-preview { display: block; max-width: 100%; width: 100%; max-height: 180px; object-fit: contain; margin: 14px 0; border: 1px solid #526c82; border-radius: 8px; background: #0c1727; }
+.ocr-actions { display: flex; gap: 10px; margin-top: 12px; }
+.ocr-actions button, #email-example { padding: 9px 12px; border: 1px solid #64869a; background: #203e4e; color: #e3f6f4; font-size: 12px; }
+#ocr-progress { display: block; width: 100%; margin: 14px 0; accent-color: var(--accent); }
+#image-status { margin: 10px 0 0; }
+form[data-input-mode="image"] textarea, form[data-input-mode="email"] textarea { min-height: 180px; height: 180px; }
+#check-form + .examples { margin-top: 18px; margin-bottom: 0; }
 .field-error, .validation-summary { font-size: 12px; color: var(--error); line-height: 1.6; margin: 7px 0 0; }
 .validation-summary { border-left: 3px solid var(--error); background: #341d2d; padding: 10px 12px; margin-bottom: 16px; border-radius: 0 8px 8px 0; }
 .form-actions { display: flex; gap: 12px; align-items: stretch; }

@@ -17,11 +17,13 @@ const contentTypes = new Map([
   ['.jpg', 'image/jpeg'],
   ['.ico', 'image/x-icon'],
   ['.woff2', 'font/woff2'],
+  ['.gz', 'application/gzip'],
 ]);
 
 function isApplicationAsset(path) {
   return (path === 'index.html' || /^(?:styles|src\/(?:analysis|web))\//.test(path))
     && path.split('/').every(segment => segment && !segment.startsWith('.'))
+    && (extname(path) !== '.gz' || path === 'src/web/vendor/ocr/eng.traineddata.gz')
     && contentTypes.has(extname(path));
 }
 
