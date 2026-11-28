@@ -6,6 +6,13 @@ import { fileURLToPath } from 'node:url';
 const root = await realpath(fileURLToPath(new URL('../', import.meta.url)));
 const port = Number(process.env.PORT ?? 3000);
 const hostname = process.env.SCAMSHIELD_HOST ?? '127.0.0.1';
+const pages = new Map([
+  ['/', 'src/web/home.html'],
+  ['/index.html', 'src/web/home.html'],
+  ['/fraud-checker', 'index.html'],
+  ['/fraud-checker/', 'index.html'],
+  ['/fraud-checker/index.html', 'index.html'],
+]);
 const contentTypes = new Map([
   ['.html', 'text/html; charset=utf-8'],
   ['.css', 'text/css; charset=utf-8'],
@@ -36,7 +43,7 @@ const server = createServer(async (request, response) => {
 
   try {
     const requestedPath = decodeURIComponent(request.url.split('?')[0]);
-    const asset = requestedPath === '/' ? 'index.html' : requestedPath.slice(1);
+    const asset = pages.get(requestedPath) ?? requestedPath.slice(1);
     if (!requestedPath.startsWith('/') || requestedPath.includes('\\') || !isApplicationAsset(asset)) {
       response.writeHead(404).end();
       return;

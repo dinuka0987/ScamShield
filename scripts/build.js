@@ -23,6 +23,10 @@ try {
       filter: includeAsset,
     });
   }
+  // Keep one source for each page while publishing conventional static routes.
+  await mkdir(join(output, 'fraud-checker'), { recursive: true });
+  await cp(join(output, 'index.html'), join(output, 'fraud-checker/index.html'));
+  await cp(join(output, 'src/web/home.html'), join(output, 'index.html'));
 } catch (error) {
   await rm(output, { recursive: true, force: true });
   throw error;

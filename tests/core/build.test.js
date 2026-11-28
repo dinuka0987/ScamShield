@@ -9,7 +9,8 @@ test('static deployment copies application assets and recovers after a failed bu
   const root = await mkdtemp(join(tmpdir(), 'scamshield-static-test-'));
   const output = join(root, 'dist');
   const assets = {
-    'index.html': '<!doctype html><title>Build fixture</title>',
+    'index.html': '<!doctype html><title>Checker fixture</title>',
+    'src/web/home.html': '<!doctype html><title>Home fixture</title><a href="/fraud-checker">Check</a>',
     'styles/main.css': 'body { color: black; }',
     'src/analysis/analyze.js': 'export const example = true;',
     'src/web/app.js': 'export const example = true;',
@@ -36,8 +37,10 @@ test('static deployment copies application assets and recovers after a failed bu
     });
     build();
     for (const [path, content] of Object.entries(assets)) {
-      assert.deepEqual(await readFile(join(output, path)), Buffer.from(content));
+      const publishedPath = path === 'index.html' ? 'fraud-checker/index.html' : path;
+      assert.deepEqual(await readFile(join(output, publishedPath)), Buffer.from(content));
     }
+    assert.equal(await readFile(join(output, 'index.html'), 'utf8'), assets['src/web/home.html']);
     for (const path of ['README.md', 'package.json', 'scripts/build.js', 'src/web/.private-fixture']) {
       await assert.rejects(access(join(output, path)), { code: 'ENOENT' });
     }
@@ -52,7 +55,8 @@ test('static deployment copies application assets and recovers after a failed bu
     await assert.rejects(access(output), { code: 'ENOENT' });
     await unlink(link);
     build();
-    assert.deepEqual(await readFile(join(output, 'index.html')), Buffer.from(assets['index.html']));
+    assert.deepEqual(await readFile(join(output, 'index.html')), Buffer.from(assets['src/web/home.html']));
+    assert.deepEqual(await readFile(join(output, 'fraud-checker/index.html')), Buffer.from(assets['index.html']));
   } finally {
     await rm(root, { recursive: true, force: true });
   }

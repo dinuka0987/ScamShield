@@ -17,6 +17,10 @@ test('the server serves local web gzip bytes with explicit MIME and path/method 
     await mkdir(join(root, 'src/web/vendor/ocr'), { recursive: true });
     await mkdir(join(root, 'src/analysis'), { recursive: true });
     await writeFile(join(root, 'package.json'), '{"type":"module"}');
+    const homepage = '<!doctype html><title>Home fixture</title><a href="/fraud-checker">Check</a>';
+    const checker = '<!doctype html><title>Checker fixture</title><form id="check-form"></form>';
+    await writeFile(join(root, 'src/web/home.html'), homepage);
+    await writeFile(join(root, 'index.html'), checker);
     await copyFile(new URL('../../scripts/serve.js', import.meta.url), join(root, 'scripts/serve.js'));
     await writeFile(join(root, 'src/web/vendor/ocr/eng.traineddata.gz'), compressed);
     await writeFile(join(root, 'src/web/vendor/ocr/other.gz'), compressed);
@@ -43,6 +47,11 @@ test('the server serves local web gzip bytes with explicit MIME and path/method 
       child.once('exit', code => { clearTimeout(timer); reject(new Error('Static server exited with ' + code)); });
     });
     const base = 'http://127.0.0.1:' + port;
+    for (const [path, expected] of [['/', homepage], ['/index.html', homepage], ['/fraud-checker', checker], ['/fraud-checker/', checker], ['/fraud-checker/index.html', checker]]) {
+      const page = await fetch(base + path);
+      assert.equal(page.status, 200, path);
+      assert.equal(await page.text(), expected, path);
+    }
     const response = await fetch(base + '/src/web/vendor/ocr/eng.traineddata.gz');
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('content-type'), 'application/gzip');
