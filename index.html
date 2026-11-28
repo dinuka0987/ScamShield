@@ -28,7 +28,7 @@
             <h1 id="page-title">Pause before <br>you <span>trust.</span></h1>
           </div>
           <div class="intro-copy">
-            <p>Messages, links, and ads can look convincing. Take a second look before you click, share, or pay.</p>
+            <p>Messages, links, ads, and emails can look convincing. Take a second look before you click, share, or pay.</p>
             <p class="intro-note">Spot warning signs. Understand why. Decide what to do next.</p>
           </div>
         </section>
@@ -36,19 +36,33 @@
         <div class="workspace">
           <section class="checker-panel" id="checker" aria-labelledby="checker-title">
             <div class="section-heading"><span class="step" aria-hidden="true">01</span><h2 id="checker-title">What would you like to check?</h2></div>
-            <p class="section-description">Paste a message, a website link, or both.</p>
+            <p class="section-description">Paste text or a link, or extract text from an image.</p>
 
-            <div class="examples" role="group" aria-labelledby="examples-label">
-              <p id="examples-label">Try a fictional example</p>
-              <div class="example-buttons">
-                <button type="button" data-example="message">Message <span aria-hidden="true">→</span></button>
-                <button type="button" data-example="website">Website <span aria-hidden="true">→</span></button>
-                <button type="button" data-example="advertisement">Advertisement <span aria-hidden="true">→</span></button>
-              </div>
+            <div class="input-modes" role="group" aria-label="Input type">
+              <button type="button" data-input-mode="text" aria-pressed="true">Text / ad</button>
+              <button type="button" data-input-mode="image" aria-pressed="false">Image / screenshot</button>
+              <button type="button" data-input-mode="email" aria-pressed="false">Email</button>
             </div>
-
             <noscript><p class="notice">JavaScript is needed to run the local checker. Enable it and reload; nothing will be uploaded.</p></noscript>
             <form id="check-form" novalidate>
+              <section class="image-panel" id="image-panel" aria-labelledby="image-title" hidden>
+                <h3 id="image-title">Read text from an image</h3>
+                <p id="image-hint">PNG, JPEG or WebP, up to 8 MB and 12 megapixels. English OCR runs locally. Recognition replaces the text below; review it before checking. The image itself is not authenticated.</p>
+                <label for="image-file">Choose image or screenshot</label>
+                <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="image-hint image-error">
+                <img id="image-preview" alt="Selected image preview" hidden>
+                <div class="ocr-actions">
+                  <button type="button" id="extract-button" disabled>Extract text</button>
+                  <button type="button" id="cancel-ocr" hidden>Cancel OCR</button>
+                </div>
+                <progress id="ocr-progress" max="100" value="0" aria-label="Text recognition progress" hidden></progress>
+                <p id="image-status" role="status" aria-live="polite" aria-atomic="true"></p>
+                <p class="field-error" id="image-error" role="alert" hidden></p>
+              </section>
+              <div class="email-panel" id="email-panel" hidden>
+                <p>Paste the From:, Reply-To: and Subject: lines plus the plain-text email message. This checks the pasted text, not your inbox or attachments, and does not authenticate the sender. Remove personal details first.</p>
+                <button type="button" id="email-example">Load fictional email</button>
+              </div>
               <div class="field">
                 <label for="message">Paste message or ad</label>
                 <textarea id="message" rows="5" placeholder="Paste the words that made you pause…" aria-describedby="message-hint message-error" autocomplete="off" spellcheck="false"></textarea>
@@ -76,6 +90,16 @@
               </div>
               <p class="privacy-note"><svg viewBox="0 0 16 18" fill="none" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5 8V5a3 3 0 0 1 6 0v3" stroke="currentColor" stroke-width="1.5"/></svg>Your input stays in this page. No saved history.</p>
             </form>
+
+            <div class="examples" role="group" aria-labelledby="examples-label">
+              <p id="examples-label">Try a fictional example</p>
+              <div class="example-buttons">
+                <button type="button" data-example="message">Message <span aria-hidden="true">→</span></button>
+                <button type="button" data-example="website">Website <span aria-hidden="true">→</span></button>
+                <button type="button" data-example="advertisement">Advertisement <span aria-hidden="true">→</span></button>
+              </div>
+            </div>
+
           </section>
 
           <section class="results-panel" aria-labelledby="results-title">
@@ -99,7 +123,7 @@
 
         <section class="principles" aria-label="How ScamShield helps">
           <div><span aria-hidden="true">01 /</span><p><strong>Look at the evidence.</strong> Specific words and actual hostnames, with an explanation you can understand.</p></div>
-          <div><span aria-hidden="true">02 /</span><p><strong>Keep your privacy.</strong> No accounts, runtime AI, external lookups, or stored submissions.</p></div>
+          <div><span aria-hidden="true">02 /</span><p><strong>Keep your privacy.</strong> No accounts, cloud AI, external lookups, or stored submissions.</p></div>
           <div><span aria-hidden="true">03 /</span><p><strong>Choose a safer next step.</strong> Verify through a channel you trust before sharing or paying.</p></div>
         </section>
       </main>

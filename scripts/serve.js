@@ -25,7 +25,7 @@ function isApplicationAsset(path) {
   return (path === 'index.html' || /^(?:styles|src\/(?:analysis|web))\//.test(path))
     && path.split('/').every(segment => segment && !segment.startsWith('.'))
     && contentTypes.has(extension)
-    && (extension !== '.gz' || path.startsWith('src/web/'));
+    && (extension !== '.gz' || path === 'src/web/vendor/ocr/eng.traineddata.gz');
 }
 
 const server = createServer(async (request, response) => {

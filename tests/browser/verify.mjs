@@ -27,10 +27,11 @@ const consoleCalls = [];
 const runtimeErrors = [];
 const dialogs = [];
 const storageWrites = [];
+const requestMethods = [];
 let passed = 0;
 
-async function until(check, label) {
-  const deadline = Date.now() + 10_000;
+async function until(check, label, timeoutMs = 10_000) {
+  const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     if (await check()) return;
     await delay(50);
@@ -38,7 +39,7 @@ async function until(check, label) {
   throw new Error(`Timed out: ${label}`);
 }
 
-function send(method, params = {}) {
+function send(method, params = {}, sessionId) {
   const id = ++serial;
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => { pending.delete(id); reject(new Error(`CDP timeout: ${method}`)); }, 10_000);
@@ -46,7 +47,7 @@ function send(method, params = {}) {
       resolve: value => { clearTimeout(timer); resolve(value); },
       reject: error => { clearTimeout(timer); reject(error); },
     });
-    socket.send(JSON.stringify({ id, method, params }));
+    socket.send(JSON.stringify({ id, method, params, sessionId }));
   });
 }
 
@@ -88,7 +89,7 @@ function state() {
     sections: [...document.querySelectorAll('#result-content h3')].map(e => e.textContent),
     errors: [...document.querySelectorAll('.field-error:not([hidden]), .validation-summary:not([hidden])')].map(e => e.textContent),
     hostnames: [...document.querySelectorAll('.hostname')].map(e => e.textContent),
-    values: [...document.querySelectorAll('#check-form input, #check-form textarea')].map(e => e.value),
+    values: [...document.querySelectorAll('#check-form input:not([type=file]), #check-form textarea')].map(e => e.value),
     links: document.querySelectorAll('#result-content a').length,
     announcement: document.querySelector('#announcements').textContent,
     outputHidden: document.querySelector('#result-content').hidden,
@@ -110,6 +111,7 @@ async function key(key, code, virtualKey) {
 }
 
 async function screenshot(name, viewportOnly = false) {
+  await delay(180); // Let the 150ms control-color transition finish before capture.
   const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: !viewportOnly });
   await writeFile(join(artifacts, name), Buffer.from(data, 'base64'));
 }
@@ -143,7 +145,19 @@ try {
       if (message.error) handler.reject(new Error(message.error.message));
       else handler.resolve(message.result);
     }
-    if (message.method === 'Network.requestWillBeSent') requests.push(message.params.request.url);
+    if (message.method === 'Network.requestWillBeSent') {
+      const requestUrl = message.params.request.url;
+      requests.push(requestUrl.startsWith('data:') ? requestUrl.slice(0, requestUrl.indexOf(',') + 1) + '[inline bytes omitted]' : requestUrl);
+      requestMethods.push({ method: message.params.request.method, hasPostData: Boolean(message.params.request.hasPostData) });
+    }
+    if (message.method === 'Target.attachedToTarget') {
+      const session = message.params.sessionId;
+      (async () => {
+        await send('Network.enable', {}, session);
+        await send('Runtime.enable', {}, session);
+        await send('Runtime.runIfWaitingForDebugger', {}, session);
+      })().catch(failure => runtimeErrors.push(failure.message));
+    }
     if (message.method === 'Runtime.consoleAPICalled') consoleCalls.push(message.params.type);
     if (message.method === 'Runtime.exceptionThrown') runtimeErrors.push(message.params.exceptionDetails.text);
     if (message.method === 'Page.javascriptDialogOpening') {
@@ -156,6 +170,7 @@ try {
   await send('Runtime.enable');
   await send('Network.enable');
   await send('DOMStorage.enable');
+  await send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1080, deviceScaleFactor: 1, mobile: false });
   const version = await send('Browser.getVersion');
   console.log(`Browser: ${version.product}`);
@@ -471,6 +486,31 @@ try {
       }
     }
   });
+  await test('email mode checks the fictional sender, Reply-To, links and credential request', async () => {
+    await evaluate("document.querySelector('[data-input-mode=email]').click(); document.querySelector('#email-example').click(); document.querySelector('#check-button').click()");
+    const result = await state();
+    assert.equal(result.level, 'strong');
+    assert.ok(result.evidence.includes('alerts@bank.example.evil.example'));
+    assert.ok(result.evidence.includes('agent@claims.example'));
+    assert.match(await evaluate("document.querySelector('#email-panel').textContent"), /does not authenticate the sender/);
+    assert.equal(result.links, 0);
+    await screenshot('email-result.png');
+    await evaluate("document.querySelector('#clear-button').click()");
+  });
+  await test('ordinary email stays qualified and a suspicious discount receives review', async () => {
+    await evaluate("document.querySelector('[data-input-mode=email]').click()");
+    const email = await check({ text: 'From: help@bank.example\nReply-To: staff@bank.example\nSubject: Statement ready\n\nYour statement is available in the app.', expectedDomain: 'bank.example' });
+    assert.equal(email.level, 'low');
+    assert.match(email.result, /This does not prove safety/);
+    const mismatch = await check({ text: 'From: notice@other.example\n\nYour statement is available.', expectedDomain: 'bank.example' });
+    assert.equal(mismatch.level, 'review');
+    assert.match(mismatch.result, /sender.*before replying/);
+    await evaluate("document.querySelector('#clear-button').click()");
+    const ad = await check({ text: '99% off every laptop at our store.' });
+    assert.equal(ad.level, 'review');
+    assert.ok(ad.evidence.includes('99% off'));
+    await evaluate("document.querySelector('#clear-button').click()");
+  });
   await test('mobile/tablet/desktop layouts wrap long evidence without page overflow', async () => {
     await check({ url: 'https://bank.example.evil.example/' + 'long-path-'.repeat(25), expectedDomain: 'bank.example' });
     for (const width of [320, 375, 768, 1280]) {
@@ -501,13 +541,165 @@ try {
     assert.deepEqual(storage, { local: 0, session: 0, cookies: '', databases: [], caches: [] });
     assert.deepEqual((await send('Storage.getCookies')).cookies, []);
   });
+  const fixtureDirectory = await mkdtemp(join(tmpdir(), 'scamshield-ocr-fixtures-'));
+  async function imageFixture(name, lines, width = 1400, height = 460, mime = 'image/png') {
+    const dataUrl = await evaluate(`(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = ${width}; canvas.height = ${height};
+      const context = canvas.getContext('2d');
+      context.fillStyle = '#ffffff'; context.fillRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = '#000000'; context.font = '40px sans-serif';
+      ${JSON.stringify(lines)}.forEach((line, index) => context.fillText(line, 45, 65 + index * 75));
+      return canvas.toDataURL(${JSON.stringify(mime)});
+    })()`);
+    assert.ok(dataUrl.startsWith(`data:${mime};`), 'The fixture must use the requested real image format');
+    const path = join(fixtureDirectory, name);
+    await writeFile(path, Buffer.from(dataUrl.split(',')[1], 'base64'));
+    return path;
+  }
+  async function upload(path) {
+    await evaluate("document.querySelector('[data-input-mode=image]').click()");
+    const { root } = await send('DOM.getDocument');
+    const { nodeId } = await send('DOM.querySelector', { nodeId: root.nodeId, selector: '#image-file' });
+    await send('DOM.setFileInputFiles', { nodeId, files: [path] });
+    await until(() => evaluate("!document.querySelector('#extract-button').disabled || !document.querySelector('#image-error').hidden"), 'image validation');
+  }
+  const adImage = await imageFixture('fictional-ad.png', [
+    'FICTIONAL ADVERTISEMENT', '99% off. Guaranteed 40% return.',
+    'You have won a prize.', 'Pay a processing fee to receive it.',
+    'Contact us only on WhatsApp.',
+  ]);
+  const blankImage = await imageFixture('blank.png', []);
+  const largeImage = await imageFixture('too-many-pixels.png', [], 4001, 3000);
+  const wrongType = join(fixtureDirectory, 'not-allowed.svg');
+  await writeFile(wrongType, '<svg xmlns="http://www.w3.org/2000/svg"/>');
+  const oversizedImage = join(fixtureDirectory, 'too-large.png');
+  await writeFile(oversizedImage, Buffer.alloc(8 * 1024 * 1024 + 1));
+  const corruptImage = join(fixtureDirectory, 'corrupt.png');
+  await writeFile(corruptImage, 'This is not an image.');
+  const disguisedSvg = join(fixtureDirectory, 'disguised.png');
+  await writeFile(disguisedSvg, '<svg xmlns="http://www.w3.org/2000/svg"><image href="https://untrusted.example/pixel"/></svg>');
+  await test('local image validation rejects unsupported, oversized, corrupt and excessive-pixel files', async () => {
+    for (const [path, expected] of [
+      [wrongType, /PNG, JPEG or WebP/], [oversizedImage, /8 MB/],
+      [corruptImage, /could not be read/], [disguisedSvg, /could not be read/], [largeImage, /12 megapixels/],
+    ]) {
+      await upload(path);
+      assert.match(await evaluate("document.querySelector('#image-error').textContent"), expected);
+      assert.equal((await state()).level, null);
+      assert.equal(await evaluate("document.querySelector('#extract-button').disabled"), true);
+    }
+  });
+  await test('real local OCR extracts an advertisement, allows review, and feeds the actual risk analyzer', async () => {
+    await upload(adImage);
+    assert.equal(await evaluate("document.querySelector('#image-preview').hidden"), false);
+    await evaluate("document.querySelector('#extract-button').click()");
+    assert.equal(await evaluate("document.querySelector('#check-button').disabled"), true);
+    await until(() => evaluate("document.querySelector('#extract-button').getAttribute('aria-busy') === 'false'"), 'real OCR completion', 60_000);
+    const text = (await state()).values[0];
+    assert.match(text, /won a prize/i);
+    assert.match(text, /processing fee/i);
+    assert.equal((await state()).level, null, 'OCR must wait for an explicit Check');
+    assert.equal(await evaluate("document.querySelector('#message').readOnly"), false);
+    await evaluate("document.querySelector('#check-button').click()");
+    assert.equal((await state()).level, 'strong');
+    await screenshot('image-ocr-result.png');
+  });
+  await test('edited OCR text replaces the original image verdict', async () => {
+    const result = await check({ text: 'Never share your OTP.' });
+    assert.equal(result.level, 'low');
+    assert.deepEqual(result.evidence, []);
+  });
+  await test('real JPEG and WebP images are normalized and recognized locally', async () => {
+    for (const [name, mime] of [['prize.jpg', 'image/jpeg'], ['prize.webp', 'image/webp']]) {
+      const path = await imageFixture(name, ['You have won a prize.', 'Pay a processing fee to receive it.'], 1400, 300, mime);
+      await upload(path);
+      await evaluate("document.querySelector('#extract-button').click()");
+      await until(() => evaluate("document.querySelector('#extract-button').getAttribute('aria-busy') === 'false'"), `${mime} OCR`, 60_000);
+      assert.match((await state()).values[0], /won a prize/i);
+      await evaluate("document.querySelector('#check-button').click()");
+      assert.equal((await state()).level, 'strong');
+    }
+  });
+  await test('an image with no readable text shows guidance without a verdict', async () => {
+    await upload(blankImage);
+    await evaluate("document.querySelector('#extract-button').click()");
+    await until(() => evaluate("document.querySelector('#extract-button').getAttribute('aria-busy') === 'false'"), 'blank image OCR', 60_000);
+    assert.match(await evaluate("document.querySelector('#image-error').textContent"), /No readable English text/);
+    assert.equal((await state()).level, null);
+    assert.equal((await state()).values[0], '');
+  });
+  async function ocrWorkers() {
+    const { targetInfos } = await send('Target.getTargets');
+    return targetInfos.filter(target => target.type === 'worker' && target.url.endsWith('worker.min.js'));
+  }
+  await test('Cancel discards OCR output and removes its worker and progress state', async () => {
+    await upload(adImage);
+    await evaluate("document.querySelector('#extract-button').click()");
+    await until(async () => (await ocrWorkers()).length > 0, 'active OCR worker');
+    await evaluate("document.querySelector('#cancel-ocr').click()");
+    await until(async () => (await ocrWorkers()).length === 0, 'worker termination on Cancel');
+    assert.match(await evaluate("document.querySelector('#image-status').textContent"), /canceled/);
+    assert.equal((await state()).values[0], '');
+    assert.equal(await evaluate("document.querySelector('#ocr-progress').hidden"), true);
+    assert.equal(await evaluate("document.querySelector('#check-button').disabled"), false);
+  });
+  await test('Clear during recognition removes the image, file, text, worker and all output', async () => {
+    await evaluate("document.querySelector('#extract-button').click()");
+    await until(async () => (await ocrWorkers()).length > 0, 'worker before Clear');
+    await evaluate("document.querySelector('#clear-button').click()");
+    await until(async () => (await ocrWorkers()).length === 0, 'worker termination on Clear');
+    assert.deepEqual((await state()).values, ['', '', '']);
+    assert.equal((await state()).result, '');
+    assert.equal(await evaluate("document.querySelector('#image-file').files.length"), 0);
+    assert.equal(await evaluate("document.querySelector('#image-preview').hasAttribute('src')"), false);
+    assert.equal(await evaluate("document.querySelectorAll('iframe').length"), 0);
+    assert.equal(await evaluate("document.querySelector('[data-input-mode=text]').getAttribute('aria-pressed')"), 'true');
+  });
+  await test('image and email controls remain usable without horizontal overflow on mobile', async () => {
+    for (const width of [320, 375]) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: true });
+      await upload(adImage);
+      assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+      await evaluate("document.querySelector('[data-input-mode=email]').click(); document.querySelector('#email-example').click()");
+      assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+      assert.equal(await evaluate("document.querySelector('#message').readOnly"), false);
+    }
+    await evaluate("document.querySelector('#clear-button').click()");
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1080, deviceScaleFactor: 1, mobile: false });
+  });
+  await test('OCR and email send no input to any server and leave no browser storage', async () => {
+    const assets = new Set([
+      '/', '/styles/main.css', '/src/web/app.js', '/src/web/input-modes.js', '/src/web/image-ocr.js',
+      '/src/analysis/analyze.js', '/src/analysis/text.js', '/src/analysis/urls.js', '/src/analysis/communications.js',
+      '/src/web/ocr-frame.html', '/src/web/ocr-runner.js', '/src/web/vendor/ocr/tesseract.esm.min.js',
+      '/src/web/vendor/ocr/worker.min.js', '/src/web/vendor/ocr/eng.traineddata.gz',
+      '/src/web/vendor/ocr/tesseract-core-simd-lstm.wasm.js', '/src/web/vendor/ocr/tesseract-core-lstm.wasm.js',
+    ]);
+    const unexpected = requests.filter(url => !url.startsWith('blob:')
+      && !url.startsWith('data:application/octet-stream;base64,')
+      && (new URL(url).origin !== new URL(base).origin || !assets.has(new URL(url).pathname) || new URL(url).search));
+    assert.deepEqual(unexpected, [], 'Only local assets, blob previews and the bundled inline Wasm may load');
+    assert.ok(requestMethods.every(request => request.method === 'GET' && !request.hasPostData));
+    assert.ok(requests.some(url => url.endsWith('/eng.traineddata.gz')), 'The real English model must load');
+    assert.ok(requests.some(url => /tesseract-core-(?:simd-)?lstm\.wasm\.js$/.test(url)), 'Real Wasm OCR must load');
+    assert.deepEqual(storageWrites, []);
+    assert.deepEqual(consoleCalls, []);
+    assert.deepEqual(runtimeErrors, []);
+    assert.deepEqual(await evaluate('(async () => [localStorage.length, sessionStorage.length, document.cookie, await indexedDB.databases(), await caches.keys()])()'), [0, 0, '', [], []]);
+    // Leave content present so reload actually tests that it is not restored.
+    await evaluate("document.querySelector('[data-input-mode=email]').click()");
+    await fill({ text: 'From: notice@other.example\n\nPlease send your OTP now.' });
+  });
   await test('reload has no saved inputs or previous result', async () => {
+    const previousOrigin = await evaluate('performance.timeOrigin');
     await send('Page.reload', { ignoreCache: true });
-    await until(() => evaluate("document.querySelector('#check-button')?.disabled === false && document.readyState === 'complete'"), 'reload');
+    await until(() => evaluate(`performance.timeOrigin !== ${previousOrigin} && document.querySelector('#check-button')?.disabled === false && document.readyState === 'complete'`), 'reload');
     const result = await state();
     assert.deepEqual(result.values, ['', '', '']);
     assert.equal(result.result, '');
   });
+  await rm(fixtureDirectory, { recursive: true, force: true });
   await writeFile(join(artifacts, 'results.json'), JSON.stringify({ browser: version.product, passed, requests, runtimeErrors, consoleCalls, dialogs, storageWrites }, null, 2));
   console.log(`\n${passed} browser checks passed. Screenshots and results: ${artifacts}`);
 } finally {

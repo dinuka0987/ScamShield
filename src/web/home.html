@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Take a second look at suspicious content with private, local fraud warning-sign checks.">
+  <link rel="icon" href="data:,">
+  <title>Fraud Protection — ScamShield</title>
+  <style>
+    /* CHANGE COLORS HERE. No remote fonts, images, libraries or build step. */
+    :root {
+      --background: #05070f;
+      --background-alt: #0b1020;
+      --blue: #2f6bff;
+      --cyan: #00e5ff;
+      --violet: #8b5cf6;
+      --text: #f6f8ff;
+      --muted: #9aa4bf;
+      --border: #28314b;
+      --button-blue: #214ed0;
+      --button-violet: #6233a8;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--background);
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 30px; }
+    body { margin: 0; min-width: 280px; background: radial-gradient(ellipse at 80% 26%, #14234845, transparent 50%), linear-gradient(135deg, var(--background-alt), var(--background) 65%); }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 3px solid var(--cyan); outline-offset: 6px; }
+    [hidden] { display: none !important; }
+    .skip-link { position: fixed; z-index: 20; top: 10px; left: 10px; padding: 12px 18px; background: var(--background-alt); border: 1px solid var(--cyan); transform: translateY(-150%); }
+    .skip-link:focus { transform: translateY(0); }
+    .ambient { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+    .ambient::before { content: ""; position: absolute; inset: -80px; background: linear-gradient(#667dbe08 1px, transparent 1px), linear-gradient(90deg, #667dbe08 1px, transparent 1px); background-size: 80px 80px; mask-image: radial-gradient(ellipse at 75% 30%, #000, transparent 65%); animation: grid-drift 32s linear infinite; }
+    .particle { position: absolute; top: var(--y); left: var(--x); width: 3px; height: 3px; background: #9ab7ff; border-radius: 50%; opacity: .3; box-shadow: 0 0 12px #5bb8ff; animation: particle-drift 11s ease-in-out infinite alternate; animation-delay: var(--delay); }
+    .page { position: relative; width: min(1320px, calc(100% - 112px)); margin-inline: auto; }
+    .navbar { min-height: 116px; display: flex; align-items: center; justify-content: space-between; gap: 30px; }
+    .logo { display: inline-flex; align-items: center; gap: 12px; font-size: 19px; letter-spacing: -.6px; white-space: nowrap; }
+    .logo strong { font-weight: 750; }
+    .logo-ring { width: 23px; height: 23px; border: 2px solid #aaa2ea; border-radius: 50%; box-shadow: inset 0 0 8px #7754da26, 0 0 14px #8b5cf626; }
+    .nav-links { display: flex; align-items: center; gap: 36px; margin: 0; padding: 0; list-style: none; }
+    .nav-links a { position: relative; display: block; padding: 12px 0; color: #b2bcd4; font-size: 13px; letter-spacing: .2px; }
+    .nav-links a::after { content: ""; position: absolute; bottom: 3px; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--blue), var(--cyan)); box-shadow: 0 0 10px #00e5ff80; transform: scaleX(0); opacity: 0; transition: transform .2s ease, opacity .2s ease; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: #fff; }
+    .nav-links a[aria-current="page"] { text-shadow: 0 0 16px #508fff7a; }
+    .nav-links a:hover::after, .nav-links a:focus-visible::after, .nav-links a[aria-current="page"]::after { transform: scaleX(1); opacity: 1; }
+    .menu-toggle { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 10px; color: var(--text); background: #141c31; border: 1px solid #435276; border-radius: 10px; }
+    .menu-toggle svg { width: 22px; height: 22px; }
+    .hero { display: grid; grid-template-columns: 1.08fr 1fr; align-items: center; gap: 10px; min-height: 660px; padding: 22px 0 60px; }
+    .hero-copy { position: relative; z-index: 3; padding: 0 0 0 1px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; margin: 0 0 26px; color: #a5b9ed; font-size: 10px; font-weight: 650; letter-spacing: 2.4px; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 25px; height: 1px; background: linear-gradient(90deg, var(--violet), var(--cyan)); }
+    h1 { margin: 0 0 25px; font-size: clamp(46px, 4.8vw, 74px); font-weight: 750; line-height: 1.09; letter-spacing: -3.3px; }
+    h1 span { display: block; }
+    .hero-description { max-width: 430px; margin: 0 0 31px; color: var(--muted); font-size: 16px; line-height: 1.85; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; }
+    .cta { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 24px; padding: 17px 26px; min-height: 55px; border: 1px solid transparent; border-radius: 999px; font-size: 13px; font-weight: 650; letter-spacing: .1px; background: linear-gradient(110deg, var(--button-violet), var(--button-blue)) padding-box, linear-gradient(110deg, #c492ff, #487cff, var(--cyan)) border-box; box-shadow: inset 0 1px 0 #ffffff2b, 0 6px 24px #4269ff35; transition: transform .2s ease; }
+    .cta::before { content: ""; position: absolute; z-index: -1; inset: -3px; border-radius: inherit; box-shadow: 0 0 18px #7156ff70, 0 0 42px #2f6bff3d; opacity: .65; transition: opacity .2s ease; }
+    .cta-gloss { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+    .cta-gloss::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(110deg, transparent 25%, #ffffff30 47%, transparent 68%); clip-path: inset(0 round 999px); transform: translateX(-125%); opacity: 0; transition: transform .7s ease, opacity .2s ease; pointer-events: none; }
+    .cta:hover { transform: translateY(-3px); }
+    .cta:hover::before, .cta:focus-visible::before { opacity: 1; }
+    .cta:hover .cta-gloss::after { transform: translateX(125%); opacity: 1; }
+    .cta svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .ghost-link { display: inline-flex; gap: 11px; align-items: center; padding: 12px 3px; color: #d1daf0; font-size: 13px; }
+    .ghost-link svg { width: 14px; height: 14px; color: #7da7ff; }
+    .outline-link svg { width: 14px; height: 14px; }
+    .hero-note { margin: 25px 0 0; font-size: 11px; line-height: 1.75; color: #a1aec8; }
+    .hero-note strong { font-weight: 500; color: #bfd5ff; }
+    .reveal { animation: reveal .8s ease both; }
+    .reveal-1 { animation-delay: .05s; }
+    .reveal-2 { animation-delay: .18s; }
+    .reveal-3 { animation-delay: .32s; }
+    .reveal-4 { animation-delay: .45s; }
+    .hero-art { position: relative; isolation: isolate; width: 100%; aspect-ratio: 1; margin: 0; min-width: 0; overflow: clip; perspective: 1000px; }
+    .hero-art::before { content: ""; position: absolute; inset: 3%; border-radius: 50%; background: radial-gradient(ellipse, #2373ff38, #5731c81a 42%, transparent 70%); opacity: .8; animation: aura-pulse 5s ease-in-out infinite; }
+    .scene { display: block; width: 100%; height: 100%; overflow: visible; }
+    .shield-float { transform-box: fill-box; transform-origin: center; animation: shield-float 4s ease-in-out infinite; }
+    .shield-halo { animation: aura-pulse 4s ease-in-out infinite; }
+    .pedestal-light { animation: pedestal-pulse 5s ease-in-out infinite; }
+    .orbit-plane { position: absolute; z-index: 2; top: 18%; left: 3%; width: 94%; height: 75%; border-radius: 50%; transform-style: preserve-3d; transform: rotateX(69deg) rotateZ(-14deg); pointer-events: none; }
+    .orbit-plane.second { z-index: 0; top: 10%; left: 10%; width: 80%; height: 83%; transform: rotateX(67deg) rotateZ(31deg); }
+    .orbit-track { position: absolute; inset: 0; border: 1px solid #7396ff63; border-radius: 50%; transform-style: preserve-3d; box-shadow: 0 0 12px #3c70ff17; animation: orbit 24s linear infinite; }
+    .second .orbit-track { border-color: #c0a3ff4d; animation-duration: 34s; animation-direction: reverse; }
+    .sphere { position: absolute; top: -11px; left: calc(50% - 11px); width: 23px; height: 23px; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #f0faff, #91c9ff 23%, #2765d1 55%, #152448 85%); box-shadow: inset 0 0 5px #a3e8ffb3, 0 0 18px #4384ff6b; transform: rotateX(-69deg) scale(1.55); }
+    .second .sphere { width: 16px; height: 16px; background: radial-gradient(circle at 30% 25%, #faf1ff, #ac9cff 27%, #6043b9 60%, #17264e 90%); }
+    .sphere-small { width: 13px; height: 13px; top: auto; bottom: -7px; background: radial-gradient(circle at 30% 25%, #f3ffff, #77d9ef 30%, #2065ab 65%, #142441); }
+    .hero-rule { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding: 25px 0 34px; border-top: 1px solid #889bc51c; }
+    .proof-point { display: flex; align-items: center; gap: 10px; font-size: 11px; color: #b0bed6; }
+    .proof-point svg { width: 17px; height: 17px; color: #7baaff; flex-shrink: 0; }
+    .details-section { padding: 72px 0; border-top: 1px solid #889bc51c; }
+    .section-kicker { margin: 0 0 13px; color: #9db5ef; text-transform: uppercase; letter-spacing: 2px; font-size: 10px; }
+    h2 { font-size: clamp(27px, 3vw, 38px); line-height: 1.2; letter-spacing: -1.2px; margin: 0 0 19px; }
+    .section-copy { max-width: 600px; color: var(--muted); line-height: 1.9; font-size: 14px; margin: 0; }
+    .service-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 30px; }
+    .service-card { border: 1px solid var(--border); border-radius: 17px; background: #11192b99; padding: 25px; }
+    .service-number { display: inline-flex; color: #9ebaff; font-size: 11px; padding: 6px 9px; background: #21326070; border-radius: 6px; border: 1px solid #40558c; }
+    .service-card h3 { font-size: 17px; margin: 20px 0 11px; letter-spacing: -.3px; }
+    .service-card p { margin: 0; font-size: 13px; line-height: 1.85; color: var(--muted); }
+    .about-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 45px; align-items: center; }
+    .privacy-card { padding: 29px; border: 1px solid #345077; border-radius: 16px; background: linear-gradient(130deg, #152a414d, #1c173b73); }
+    .privacy-card strong { display: block; font-size: 18px; margin-bottom: 11px; }
+    .privacy-card p { color: #a7b7d2; font-size: 13px; line-height: 1.9; margin: 0; }
+    .contact-section { display: flex; align-items: center; justify-content: space-between; gap: 30px; }
+    .outline-link { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; gap: 15px; padding: 14px 21px; border: 1px solid #53678f; border-radius: 999px; font-size: 13px; color: #e1e8fb; background: #152139; }
+    .outline-link:hover { border-color: #9fbcff; }
+    .footer { min-height: 85px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px; border-top: 1px solid #889bc51c; color: #9aa9c3; font-size: 11px; line-height: 1.8; }
+    @keyframes reveal { from { opacity: 0; transform: translate3d(0, 23px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    @keyframes shield-float { 0%, 100% { transform: translate3d(0, -9px, 0) rotate(-5deg); } 50% { transform: translate3d(0, 9px, 0) rotate(-5deg); } }
+    @keyframes aura-pulse { 0%, 100% { opacity: .48; } 50% { opacity: .95; } }
+    @keyframes pedestal-pulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+    @keyframes orbit { to { transform: rotateZ(360deg); } }
+    @keyframes grid-drift { to { transform: translate3d(80px, 80px, 0); } }
+    @keyframes particle-drift { to { transform: translate3d(8px, -27px, 0); opacity: .65; } }
+    @media (min-width: 1600px) { .hero { min-height: 750px; } }
+    @media (max-width: 1100px) {
+      .page { width: calc(100% - 64px); }
+      .navbar { min-height: 96px; }
+      .hero { min-height: 580px; gap: 0; }
+      h1 { font-size: clamp(40px, 5vw, 58px); letter-spacing: -2.3px; }
+      .hero-description { font-size: 14px; }
+      .nav-links { gap: 25px; }
+      .hero-note { max-width: 340px; }
+    }
+    @media (max-width: 760px) {
+      .page { width: calc(100% - 44px); }
+      .navbar { min-height: 84px; }
+      .logo { font-size: 18px; }
+      .menu-toggle { display: inline-flex; }
+      .navbar > nav { position: absolute; top: 0; right: 0; left: 0; }
+      .nav-links { position: absolute; z-index: 10; top: 75px; right: 0; left: 0; padding: 15px 24px; border: 1px solid #40527d; border-radius: 14px; background: #10182df2; backdrop-filter: blur(20px); flex-direction: column; align-items: stretch; gap: 4px; box-shadow: 0 12px 50px #0008; }
+      .nav-links[data-open="false"] { display: none; }
+      .nav-links a { padding: 12px 0; }
+      .nav-links a::after { right: auto; width: 35px; }
+      .hero { grid-template-columns: 1fr; min-height: 0; padding: 46px 0 0; }
+      .hero-copy { max-width: 610px; }
+      .eyebrow { margin-bottom: 22px; font-size: 9px; letter-spacing: 1.8px; }
+      h1 { font-size: clamp(42px, 8.8vw, 65px); line-height: 1.1; letter-spacing: -2.2px; }
+      .hero-description { max-width: 430px; margin-bottom: 27px; font-size: 15px; }
+      .hero-actions { gap: 20px; }
+      .cta { padding: 16px 22px; gap: 22px; }
+      .hero-note { margin-top: 23px; font-size: 10px; }
+      .hero-art { width: min(540px, 100%); margin: 10px auto 0; }
+      .hero-rule { gap: 13px; padding: 22px 0 28px; }
+      .proof-point { font-size: 10px; align-items: flex-start; line-height: 1.8; gap: 6px; }
+      .proof-point svg { margin-top: 2px; width: 15px; height: 15px; }
+      .details-section { padding: 48px 0; }
+      .service-grid, .about-layout { grid-template-columns: 1fr; }
+      .service-grid { gap: 13px; }
+      .service-card { padding: 22px; }
+      .service-card h3 { margin-top: 14px; }
+      .contact-section { align-items: flex-start; flex-direction: column; }
+      .footer { padding: 20px 0; min-height: 0; }
+    }
+    @media (max-width: 380px) {
+      .page { width: calc(100% - 36px); }
+      .hero { padding-top: 32px; }
+      h1 { font-size: 40px; letter-spacing: -1.9px; }
+      .hero-actions { gap: 12px; }
+      .cta { font-size: 12px; padding: 15px 17px; gap: 14px; }
+      .ghost-link { font-size: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .shield-float { transform: rotate(-5deg); }
+    }
+    @media (forced-colors: active) {
+      .ambient, .hero-art { display: none; }
+      .hero { grid-template-columns: 1fr; }
+      .cta { background: ButtonFace; color: ButtonText; border-color: ButtonText; }
+      .cta::before, .cta::after { display: none; }
+      .nav-links a::after { background: LinkText; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="ambient" aria-hidden="true">
+    <i class="particle" style="--x:14%;--y:32%;--delay:-2s"></i>
+    <i class="particle" style="--x:44%;--y:14%;--delay:-5s"></i>
+    <i class="particle" style="--x:68%;--y:19%;--delay:-1s"></i>
+    <i class="particle" style="--x:88%;--y:40%;--delay:-8s"></i>
+    <i class="particle" style="--x:55%;--y:67%;--delay:-4s"></i>
+    <i class="particle" style="--x:24%;--y:78%;--delay:-7s"></i>
+  </div>
+
+  <div class="page" id="home" tabindex="-1">
+    <header class="navbar">
+      <!-- CHANGE LOGO HERE: replace the ring or the placeholder brand text. -->
+      <a class="logo" href="#home" aria-label="ScamShield home"><span class="logo-ring" aria-hidden="true"></span><span>Scam<strong>Shield</strong></span></a>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation" aria-controls="nav-menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+      <nav aria-label="Main navigation">
+        <ul class="nav-links" id="nav-menu" data-open="false">
+          <li><a href="#home" aria-current="page">Home</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow reveal reveal-1">A little caution. A clearer next step.</p>
+          <!-- CHANGE HEADLINE AND SUPPORTING TEXT HERE. -->
+          <h1 class="reveal reveal-1" id="hero-title"><span>Fraud Protection.</span><span>Verified in Seconds.</span></h1>
+          <p class="hero-description reveal reveal-2">Spot warning signs in suspicious messages, links, images, and emails. Get clear explanations before you click, share, or pay.</p>
+          <div class="hero-actions reveal reveal-3">
+            <!-- CHECKER LINK: '/' is this project's actual checker route.
+                 Change href to '/fraud-checker' when your teammate adds that route.
+                 If this becomes your root index page, set the checker route first.
+                 No checker files or routing configuration are changed by this page. -->
+            <a class="cta" id="checker-link" href="/">Check for Fraud<span class="cta-gloss" aria-hidden="true"></span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="ghost-link" href="#about">Read More <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <p class="hero-note reveal reveal-4"><strong>Private by design.</strong> Fast warning-sign checks, not a guarantee of safety.</p>
+        </div>
+
+        <!-- GLASS SHIELD: replace this figure with your PNG if supplied later.
+             All current artwork is inline SVG/CSS; there are no external assets. -->
+        <figure class="hero-art">
+          <div class="orbit-plane" aria-hidden="true"><div class="orbit-track"><i class="sphere"></i><i class="sphere sphere-small"></i></div></div>
+          <div class="orbit-plane second" aria-hidden="true"><div class="orbit-track"><i class="sphere"></i></div></div>
+          <svg class="scene" viewBox="0 0 640 640" role="img" aria-labelledby="shield-title shield-desc">
+            <title id="shield-title">Glass shield with a checkmark</title>
+            <desc id="shield-desc">An illuminated translucent blue shield floats above a glowing glass pedestal, surrounded by orbital rings and glossy spheres.</desc>
+            <defs>
+              <linearGradient id="glass-face" x1="185" y1="110" x2="430" y2="388" gradientUnits="userSpaceOnUse"><stop stop-color="#c2dbff" stop-opacity=".38"/><stop offset=".25" stop-color="#315cd7" stop-opacity=".46"/><stop offset=".6" stop-color="#142a71" stop-opacity=".75"/><stop offset="1" stop-color="#936bff" stop-opacity=".3"/></linearGradient>
+              <linearGradient id="glass-edge" x1="200" y1="100" x2="450" y2="340" gradientUnits="userSpaceOnUse"><stop stop-color="#a2c2ff"/><stop offset=".3" stop-color="#e1f9ff"/><stop offset=".6" stop-color="#4a7bff"/><stop offset="1" stop-color="#8a64ef"/></linearGradient>
+              <linearGradient id="inner-glass" x1="230" y1="145" x2="400" y2="340" gradientUnits="userSpaceOnUse"><stop stop-color="#122050"/><stop offset=".5" stop-color="#2654c6" stop-opacity=".65"/><stop offset="1" stop-color="#657ce1" stop-opacity=".25"/></linearGradient>
+              <linearGradient id="shield-side" x1="380" y1="150" x2="450" y2="340" gradientUnits="userSpaceOnUse"><stop stop-color="#3a499c" stop-opacity=".8"/><stop offset=".5" stop-color="#7d70e0" stop-opacity=".65"/><stop offset="1" stop-color="#19285b" stop-opacity=".8"/></linearGradient>
+              <linearGradient id="check-gradient" x1="253" y1="265" x2="382" y2="190" gradientUnits="userSpaceOnUse"><stop stop-color="#a7cdff"/><stop offset=".45" stop-color="#ffffff"/><stop offset="1" stop-color="#e4faff"/></linearGradient>
+              <linearGradient id="pedestal-front" x1="110" y1="470" x2="530" y2="520" gradientUnits="userSpaceOnUse"><stop stop-color="#3a58a0"/><stop offset=".22" stop-color="#223c78"/><stop offset=".55" stop-color="#244573"/><stop offset=".8" stop-color="#3d3575"/><stop offset="1" stop-color="#7c65c0"/></linearGradient>
+              <linearGradient id="pedestal-top" x1="110" y1="440" x2="530" y2="483" gradientUnits="userSpaceOnUse"><stop stop-color="#89c7ff" stop-opacity=".65"/><stop offset=".48" stop-color="#213265" stop-opacity=".8"/><stop offset="1" stop-color="#8a67ec" stop-opacity=".7"/></linearGradient>
+              <linearGradient id="ring-light" x1="110" y1="450" x2="520" y2="492" gradientUnits="userSpaceOnUse"><stop stop-color="#0acaf1"/><stop offset=".35" stop-color="#a9e4ff"/><stop offset=".66" stop-color="#5067ff"/><stop offset="1" stop-color="#a66dff"/></linearGradient>
+              <radialGradient id="ground-glow"><stop stop-color="#5577ff" stop-opacity=".48"/><stop offset=".55" stop-color="#253b85" stop-opacity=".24"/><stop offset="1" stop-color="#10214a" stop-opacity="0"/></radialGradient>
+              <filter id="soft-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter>
+              <filter id="edge-glow" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="5"/></filter>
+              <filter id="check-shadow" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="7" stdDeviation="4" flood-color="#060f38" flood-opacity=".7"/></filter>
+            </defs>
+            <ellipse cx="320" cy="529" rx="265" ry="82" fill="url(#ground-glow)"/>
+            <ellipse cx="320" cy="513" rx="202" ry="40" fill="#020510" opacity=".72"/>
+            <path d="M110 469c0-29 94-52 210-52s210 23 210 52v40c0 29-94 52-210 52s-210-23-210-52Z" fill="url(#pedestal-front)" stroke="#7f9ee0" stroke-opacity=".55" stroke-width="1.4"/>
+            <ellipse cx="320" cy="509" rx="210" ry="52" fill="none" stroke="#6f93ed" stroke-width="2" opacity=".55"/>
+            <ellipse cx="320" cy="488" rx="210" ry="52" fill="none" stroke="url(#ring-light)" stroke-width="5" opacity=".7"/>
+            <ellipse cx="320" cy="469" rx="210" ry="52" fill="url(#pedestal-top)" stroke="#b2caff" stroke-opacity=".78" stroke-width="2"/>
+            <ellipse cx="320" cy="464" rx="196" ry="43" fill="#18274c" fill-opacity=".45" stroke="url(#ring-light)" stroke-width="3"/>
+            <ellipse cx="320" cy="461" rx="174" ry="34" fill="#2a3c7c" fill-opacity=".3" stroke="#9cadf2" stroke-opacity=".47" stroke-width="1"/>
+            <g class="pedestal-light"><ellipse cx="320" cy="488" rx="211" ry="52" fill="none" stroke="url(#ring-light)" stroke-width="7" filter="url(#edge-glow)"/><path d="M162 526c83 31 214 32 304 0" fill="none" stroke="url(#ring-light)" stroke-width="5" stroke-linecap="round"/></g>
+            <ellipse cx="320" cy="444" rx="99" ry="21" fill="#00081e" opacity=".45"/>
+            <g class="shield-halo" opacity=".65"><path d="m320 86 122 48-15 154c-10 58-51 101-107 133-56-32-97-75-107-133l-15-154Z" fill="#385ee5" fill-opacity=".22" stroke="#4089ff" stroke-width="17" filter="url(#soft-glow)"/></g>
+            <g class="shield-float">
+              <path d="m442 134 20 15-15 154c-10 58-52 100-107 132l-20-14c56-32 97-75 107-133Z" fill="url(#shield-side)" stroke="#708ded" stroke-opacity=".58" stroke-width="1.4"/>
+              <path d="m320 86 122 48-15 154c-10 58-51 101-107 133-56-32-97-75-107-133l-15-154Z" fill="url(#glass-face)" stroke="url(#glass-edge)" stroke-width="5"/>
+              <path d="m320 108 100 39-13 136c-9 47-41 84-87 112-46-28-78-65-87-112l-13-136Z" fill="url(#inner-glass)" stroke="#88b4ff" stroke-opacity=".8" stroke-width="2.3"/>
+              <path d="m320 115 92 36-11 113c-50-24-100-54-173-76l-3-36Z" fill="#8fafff" fill-opacity=".1"/>
+              <path d="m205 137 115-45 117 45" fill="none" stroke="#e6f6ff" stroke-opacity=".73" stroke-width="2"/>
+              <path d="m220 151 12 128c8 49 40 88 88 116" fill="none" stroke="#c2e6ff" stroke-opacity=".35" stroke-width="2"/>
+              <path d="m258 245 44 40 81-96" fill="none" stroke="#4f7dff" stroke-opacity=".68" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" filter="url(#edge-glow)"/>
+              <path d="m258 245 44 40 81-96" fill="none" stroke="url(#check-gradient)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" filter="url(#check-shadow)"/>
+              <path d="m260 242 42 39 79-95" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </svg>
+        </figure>
+      </section>
+
+      <div class="hero-rule" aria-label="Our approach">
+        <div class="proof-point"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m10 2 6 2v5c0 4-3 7-6 9-3-2-6-5-6-9V4l6-2Z" stroke="currentColor" stroke-width="1.2"/><path d="m7 9 2 2 4-4" stroke="currentColor" stroke-width="1.2"/></svg>Private by design</div>
+        <div class="proof-point"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.2"/><path d="M10 5v5l3 2" stroke="currentColor" stroke-width="1.2"/></svg>Fast, local screening</div>
+        <div class="proof-point"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 3h12v14H4zM7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Evidence you can understand</div>
+      </div>
+
+      <section class="details-section" id="services" tabindex="-1" aria-labelledby="services-title">
+        <p class="section-kicker">Services</p>
+        <h2 id="services-title">One pause. A clearer decision.</h2>
+        <p class="section-copy">Take a second look at the content that made you hesitate. The checker explains visible warning signs and suggests a safer next step.</p>
+        <div class="service-grid">
+          <article class="service-card"><span class="service-number" aria-hidden="true">01</span><h3>Messages &amp; links</h3><p>Review credential requests, payment pressure, and deceptive hostnames before taking action.</p></article>
+          <article class="service-card"><span class="service-number" aria-hidden="true">02</span><h3>Images &amp; advertisements</h3><p>Read image text locally and review unusual discounts, prize claims, or investment promises.</p></article>
+          <article class="service-card"><span class="service-number" aria-hidden="true">03</span><h3>Email warning signs</h3><p>Inspect pasted email text for suspicious requests and sender or reply-address inconsistencies.</p></article>
+        </div>
+      </section>
+
+      <section class="details-section about-layout" id="about" tabindex="-1" aria-labelledby="about-title">
+        <div><p class="section-kicker">About</p><h2 id="about-title">A second look, without<br>giving up your privacy.</h2><p class="section-copy">ScamShield checks content locally in your browser. It gives you evidence and context so you can verify through a trusted, independent channel.</p></div>
+        <div class="privacy-card"><strong>Guidance. Not a guarantee.</strong><p>Warning signs can appear in legitimate content, and scams can contain none. The checker does not authenticate senders, certify offers, or verify websites. Always check independently before sharing information or paying.</p></div>
+      </section>
+
+      <section class="details-section contact-section" id="contact" tabindex="-1" aria-labelledby="contact-title">
+        <div><p class="section-kicker">Contact</p><h2 id="contact-title">Help us make the next check better.</h2><p class="section-copy">Share feedback with the project team. Use fictional examples and leave out personal or confidential information.</p></div>
+        <!-- CHANGE CONTACT LINK HERE if your team supplies its own contact page. -->
+        <a class="outline-link" href="https://github.com/dinuka0987/ScamShield/issues" target="_blank" rel="noopener noreferrer">Project feedback <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </section>
+    </main>
+    <footer class="footer"><span>ScamShield · Built for safer everyday decisions.</span><a href="#about">Local processing. Clear explanations.</a></footer>
+  </div>
+
+  <script>
+    // MOBILE NAVIGATION ONLY. No checker logic, tracking, storage or network calls.
+    const toggle = document.getElementById('menu-toggle');
+    const menu = document.getElementById('nav-menu');
+    const mobile = window.matchMedia('(max-width: 760px)');
+    function setOpen(open) {
+      menu.dataset.open = String(open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    }
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    for (const link of menu.querySelectorAll('a')) {
+      link.addEventListener('click', () => {
+        for (const item of menu.querySelectorAll('a')) item.removeAttribute('aria-current');
+        link.setAttribute('aria-current', 'page');
+        const wasOpen = toggle.getAttribute('aria-expanded') === 'true';
+        setOpen(false);
+        if (mobile.matches && wasOpen) document.querySelector(link.hash)?.focus({ preventScroll: true });
+      });
+    }
+    mobile.addEventListener('change', () => setOpen(false));
+  </script>
+</body>
+</html>
