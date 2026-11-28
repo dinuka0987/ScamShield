@@ -38,6 +38,8 @@ node tests/browser/verify.mjs
 
 The analyzer's callable interface and result fields are in [CONTRACTS.md](CONTRACTS.md).
 
+For GitHub Pages at `/ScamShield/`, run `npm run build:pages`. It runs the normal static build, prefixes local HTML asset/navigation paths for the project address, and adds `.nojekyll`. Module imports, OCR assets and licence bytes stay unchanged. Publish the contents of `dist/` to the `gh-pages` branch and select that branch with `/ (root)` in the repository’s Pages settings. Rebuild and update that branch when application changes should go live. The build command itself does not publish a site.
+
 Vercel can serve the static output produced by `npm run build`. Import `dinuka0987/ScamShield` into your Vercel account using the production branch `main`. The committed `vercel.json` supplies these settings.
 
 | Vercel setting | Value |
