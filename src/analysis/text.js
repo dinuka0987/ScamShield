@@ -4,17 +4,30 @@ const guarantee = /\b(?:guarantee(?:d|s)?\s+(?:(?:\d+(?:\.\d+)?%|daily|weekly|mo
 const upfrontFee = /\b(?:up[-\s]?front\s+(?:(?:registration|processing|activation)\s+)?(?:fees?|payments?|deposits?)|(?:fees?|payments?|deposits?)\s+(?:(?:are|is|paid|required)\s+){0,2}(?:up[-\s]?front|in\s+advance))\b/gi;
 const paymentRequest = /\b(?:pay|send|transfer|wire|deposit)\s+(?:(?:us|me|them)\s+)?(?:[$€£]\s*\d[\d,.]*|(?:USD|LKR|RS\.?)\s*\d[\d,.]*|\d[\d,.]*\s*(?:USD|LKR|rupees)\b|(?:(?:us|me|them|the|a|an|your)\s+)?(?:(?:up[-\s]?front|registration|processing|activation)\s+)?(?:fees?|deposits?|money|funds|balance|payment|in\s+full)\b)|\b(?:make|complete|submit)\s+(?:(?:a|the|your)\s+)?payment\b|\b(?:payment|fee)\s+(?:is\s+)?(?:due|required)\b|\bpay(?=\s+(?:now|right\s+now|immediately)\b)/gi;
 const paymentDeadline = /\b(?:pay|send|transfer|wire|deposit)\b.{0,90}?\s((?:right\s+)?now)\b/gi;
-const protectivePrefix = /\b(?:never(?:\s+ever)?|(?:do|does|did|should|must|will|can)\s+not|(?:do|does|did|should|must|wo|ca)n['’]t|(?:not|no\s+need|required\s+not)\s+to|avoid|refrain\s+from|without|no)(?:\s+(?:\w+['’]?\w*)){0,7}\s*$/i;
+const protectivePrefix = /\b(?:never(?:\s+ever)?|cannot|not(?!\s+only\b)|(?:do|does|did|should|must|will|can)\s+not|(?:do|does|did|should|must|wo|ca)n['’]t|(?:no\s+need|required\s+not)\s+to|avoid|refrain\s+from|beware(?:\s+of)?|be\s+wary\s+of|watch\s+out\s+for|without|no)(?:\s+(?:\w+['’]?\w*)){0,7}\s*$/i;
+const protectiveSuffix = /^\s+(?:(?:is|are|was|were)\s+(?:not|never)\s+(?:required|requested|offered|available|promised|guaranteed|needed)|(?:is|are)\s+(?:impossible|unrealistic))\b/i;
 const protectiveEnding = /^\s+(?:with|to)\s+(?:no\s+one|nobody)\b/i;
 // Start at a whitespace run's first character to avoid retrying its full length.
 const clauseBreak = /[!?;:\r\n]+|(?<!\bRs)(?:(?<!\d)\.|\.(?!\d))|,(?!\d)\s*|(?<!\s)\s+(?:but|however|yet|instead|then|whereas)\s+|(?<!\s)\s+and\s+(?=please\b)/gi;
 
-function affirmativeMatches(text, pattern) {
-  return [...text.matchAll(pattern)].filter(match => {
-    const before = text.slice(Math.max(0, match.index - 160), match.index);
-    const after = text.slice(match.index + match[0].length, match.index + match[0].length + 32);
-    return !protectivePrefix.test(before) && !protectiveEnding.test(after);
-  });
+export function affirmativeMatches(text, pattern) {
+  const matches = [];
+  let start = 0;
+  // Restrict protective context to its own clause, including callers that pass
+  // a complete email or advertisement rather than one pre-split clause.
+  for (const separator of [...text.matchAll(clauseBreak), { index: text.length, 0: '' }]) {
+    const clause = text.slice(start, separator.index);
+    for (const match of clause.matchAll(pattern)) {
+      const before = clause.slice(Math.max(0, match.index - 160), match.index);
+      const after = clause.slice(match.index + match[0].length, match.index + match[0].length + 64);
+      if (!protectivePrefix.test(before) && !protectiveEnding.test(after) && !protectiveSuffix.test(after)) {
+        match.index += start;
+        matches.push(match);
+      }
+    }
+    start = separator.index + separator[0].length;
+  }
+  return matches;
 }
 
 function makeFinding(id, kind, severity, evidence, explanation) {

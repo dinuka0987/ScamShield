@@ -17,15 +17,18 @@ const contentTypes = new Map([
   ['.jpg', 'image/jpeg'],
   ['.ico', 'image/x-icon'],
   ['.woff2', 'font/woff2'],
+  ['.gz', 'application/gzip'],
 ]);
 
 function isApplicationAsset(path) {
+  const extension = extname(path);
   return (path === 'index.html' || /^(?:styles|src\/(?:analysis|web))\//.test(path))
     && path.split('/').every(segment => segment && !segment.startsWith('.'))
-    && contentTypes.has(extname(path));
+    && contentTypes.has(extension)
+    && (extension !== '.gz' || path.startsWith('src/web/'));
 }
 
-createServer(async (request, response) => {
+const server = createServer(async (request, response) => {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405, { Allow: 'GET, HEAD' }).end();
     return;
@@ -54,6 +57,8 @@ createServer(async (request, response) => {
   } catch {
     response.writeHead(404).end();
   }
-}).listen(port, hostname, () => {
-  console.log(`ScamShield is listening on ${hostname}:${port}`);
+});
+
+server.listen(port, hostname, () => {
+  console.log(`ScamShield is listening on ${hostname}:${server.address().port}`);
 });
