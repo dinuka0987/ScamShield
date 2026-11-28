@@ -2,72 +2,100 @@
 
 ## Contribution
 
-- `tests/acceptance/analyze.test.js`: 15 independent acceptance cases against
-  the real `analyze` export, using Node's built-in runner and strict assertions.
-  Covers all 12 requested scenarios plus the default call, exact fictional
-  message example, and deterministic/deduplicated output. The helper checks
-  result shape and exact evidence substrings without assuming finding IDs.
-- `tests/browser/checklist.md`: reproducible functional, keyboard, responsive,
-  injection, network, and persistence checks, explicitly marked **NOT RUN**.
-- `docs/demo.md`: a concise fictional-example demonstration with 1–2 minutes
-  reserved for Q&A within the 4–5 minute slot.
-- No dependencies, shared scripts, core analysis, or Member 1 files changed.
+- `index.html`, `styles/main.css`, `src/web/app.js`: a responsive, accessible
+  checker using Member 1's real `analyze` export. Labelled text/link/domain
+  fields, Check and Clear, and three exact fictional examples. Concern level,
+  exact evidence, explanations, core next step, actual hostnames and qualified
+  domain comparisons appear in that order.
+- Input issues appear beside their fields. Empty or entirely invalid input
+  receives guidance without a low-concern badge. Invalid URLs still allow
+  valid text findings. Edits, examples and Clear remove stale output.
+- Inputs stay in memory. No external assets, API requests, storage, history,
+  analytics, runtime AI, URL fetching, or clickable submitted links. User/core
+  strings are rendered with `textContent` and text nodes, never `innerHTML`.
+- `tests/acceptance/analyze.test.js`: 15 independent tests against the real
+  analyzer, checking behaviour, contract shape, exact evidence and determinism
+  without assuming finding IDs or supplying a duplicate engine.
+- `tests/browser/verify.mjs`: a dependency-free Chromium verification script
+  using DevTools protocol, Node built-ins and the native WebSocket client.
+- `tests/browser/checklist.md` and `tests/browser/results.md`: actual browser
+  evidence, repeatable commands, and clearly identified remaining manual checks.
+- `docs/demo.md`: a three-minute demo, leaving 1–2 minutes for Q&A.
 
-The UI is **not implemented yet**. The assignment explicitly requires the
-real core acceptance checks to pass before website implementation. Fetched
-`origin/main` at `bc73c516b9987fd3406c5e469d1b5d5f4d15a638` contains only setup;
-it has no `src/analysis/analyze.js`, `src/web`, `index.html`, or existing tests.
-`CONTRACTS.md` agrees with the supplied shared contract V1.
+Member 1's shared setup, core, tests and README are unchanged by this frontend
+work. No dependency or lockfile was added. `CONTRACTS.md` agrees with V1.
+Codex assisted implementation, testing and documentation; it is not used at runtime.
 
-## Actual validation (2026-11-28)
+## Integration and validation
 
-Working directory: repository root. Runtime: Node.js v24.22.3.
+Member 1's core and the initial test/docs handoff were merged into `main` in
+PRs #1 and #2. Member 2 normally merged that published history into
+`codex/frontend` (fast-forward to `c91900c`) before implementation. All 35 tests
+passed at that gate. The frontend source tested is commit
+`3a84717129376eb48f5681e6fbda20bc63d3fed7`.
+
+Working directory: repository root. Validated on 2026-11-28 with Node.js
+v24.22.3 and Chromium 156.0.8078.79 on Linux.
 
 | Command/check | Actual result |
 | --- | --- |
-| `node --test tests/acceptance/*.test.js` | Exit 1: `ERR_MODULE_NOT_FOUND` for `src/analysis/analyze.js`; one failed test-file load, zero acceptance cases executed |
-| `npm test` | Same missing-core failure; zero pass, one failed test-file load |
-| `node --check tests/acceptance/analyze.test.js` | Pass (syntax only) |
+| `npm test` | **35 passed, 0 failed, 0 skipped** (15 acceptance + 20 core) |
+| `node --test tests/acceptance/*.test.js` | **15 passed, 0 failed** |
+| `npm start` | Existing documented server serves the real page, CSS and ES modules on port 3000 |
+| `node tests/browser/verify.mjs` | **20 browser checks passed**; see results.md |
+| `node --check src/web/app.js` | Pass |
 | `git diff --check` | Pass |
-| Browser checks | **NOT RUN**; website and analyzer absent |
-| `git fetch origin` | Succeeded; latest baseline is setup only |
-| GitHub identity API | Forbidden; current network policy does not allow `api.github.com` |
+| Protected Member 1 paths compared with current main | No frontend changes |
 
-The missing module is an integration prerequisite, not an observed analyzer
-logic failure. No cases have been skipped, mocked, or weakened to report green.
+The browser suite covers the requested functional cases, keyboard controls,
+accessibility names/status semantics, normal-text contrast, input boundaries,
+mobile overflow, literal markup, network activity, storage and reload. Desktop
+and mobile screenshots were reviewed. Actual screen-reader speech, physical
+devices, native browser 200% zoom, Safari and Firefox were **not tested**.
+The zoom-equivalent 640 CSS-pixel layout was checked; this is not a native zoom test.
 
-## Required next steps for Member 1
+## Member 1 review and integration
 
-1. Publish the real core at `src/analysis/analyze.js` with the named synchronous
-   `analyze` export, and the core tests. Keep the shared V1 contract.
-2. Member 2 fetches `origin/main`, merges it normally into `codex/frontend`,
-   and runs `npm test`. Any behavioural failure gets a minimal reproduction;
-   Member 2 does not patch the core or conceal it behind UI logic.
-3. After those checks pass, Member 2 builds the owned frontend, imports the
-   real analyzer, runs browser checks, and replaces pending documentation with
-   actual evidence. No backend, extra dependencies, remote assets, link
-   fetching, or persisted input are needed.
-4. Review the feature PR into `main`. Member 1 is the designated integrator.
-   Do not merge this incomplete handoff as a finished website.
+1. Review the new frontend PR from `codex/frontend` into `main`. PR #2 covered
+   only the earlier tests/docs, so a new PR is needed for this checker page.
+2. Fetch the branch and run the commands above. `CHROMIUM_BIN` may specify an
+   installed Chromium-compatible browser; it is not an application dependency.
+3. Complete remaining manual checks in the browser checklist, then rehearse
+   the short demonstration. Heuristics can miss scams and do not verify websites.
+4. Member 1 merges the reviewed PR. No feature changes are pushed to `main`
+   directly, and no force-push or history rewrite is used.
 
-Only push `codex/frontend` to `dinuka0987/ScamShield`; never force-push or push
-feature changes directly to `main`. The final chat handoff records the actual
-push/PR outcome and commit SHA. A PR URL must not be inferred from a compare URL.
+Git push works. GitHub API requests were forbidden in this environment, so
+automatic PR creation may remain unavailable. The final chat records the actual
+push SHA and PR outcome; a new-PR link is not an already-created PR.
+
+## GitHub coordination
+
+Before each implementation or review round, read Member 1's latest relevant
+PR comments, review threads and linked issues, then fetch current `main`.
+Use the frontend PR as the shared handoff thread: post the actual tested SHA,
+commands, results and precise blockers, and respond to requested changes there.
+Check again before pushing or handing off. This is an active-session workflow,
+not a promise of continuous background monitoring.
+
+The visible PR #1 and #2 threads were read for this handoff. GitHub API comment
+reads were blocked by the environment network policy, so public web pages were
+used for read-only access. A draft adding `api.github.com` was saved; it requires
+review/save in environment settings and publication before future tasks inherit
+it. No comment or PR should be claimed posted until GitHub confirms the write.
 
 ## README contribution notes for Member 1
 
-After implementation and validation, incorporate the following information
-into the shared README, adjusting it to actual results:
-
-- Use Node.js 22 or newer. Run all tests with `npm test`; run only independent
-  acceptance tests with `node --test tests/acceptance/*.test.js`.
-- Run the local server with `npm start`. Its default port is 3000; `PORT`
-  can override it. The frontend and analyzer must exist before it serves the app.
-- The planned checker accepts a message/ad, website link, or both, with an
-  optional expected domain. That expected domain is user-supplied, not verified.
-- Results explain visible warning signs and a safe next step. No warning
-  signs does not prove safety, and the website itself has not been verified.
-- Fictional demonstration: `docs/demo.md`. Browser checklist and actual
-  verification status: `tests/browser/checklist.md`.
-- Do not claim the planned frontend or its privacy properties are verified
-  until implementation and browser validation are complete.
+- The local checker page is now implemented; run `npm start` to serve it.
+  There are no dependencies or build steps to install.
+- Automated validation: `npm test` (35 passing tests). Acceptance-only:
+  `node --test tests/acceptance/*.test.js` (15 passing tests).
+- Start the server, then run `node tests/browser/verify.mjs` with Chromium
+  installed for the 20 browser checks. It creates a temporary browser profile
+  and prints the location of screenshots/results; no project dependency is added.
+- The page accepts text, a complete HTTP/HTTPS link, or both; an expected domain
+  is optional and user-supplied, not authenticated. Links remain non-clickable.
+- No warning signs does not prove safety. The website itself has not been verified.
+- Demo: `docs/demo.md`. Test evidence and limitations: `tests/browser/results.md`.
+- Update the old README's pending browser/frontend status after integration;
+  link the final frontend contribution and retain the English-heuristic limitations.

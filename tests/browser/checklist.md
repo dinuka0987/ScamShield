@@ -1,8 +1,10 @@
 # Browser verification checklist
 
-Status: **NOT RUN**. The published baseline does not yet contain the real
-analyzer or website. This checklist is executable by a tester once both exist;
-it is not evidence of a successful browser run.
+Status: **20 automated Chromium browser checks passed** on 2026-11-28.
+The real website and analyzer were used. Run `node tests/browser/verify.mjs`
+with `npm start` running. Detailed evidence and limits: `results.md`.
+Screen-reader speech, physical devices, native zoom controls, Safari and
+Firefox remain **NOT RUN**.
 
 ## Start and observe
 
@@ -20,33 +22,33 @@ it is not evidence of a successful browser run.
 
 | Action | Expected observable result | Actual |
 | --- | --- | --- |
-| Check only `Please send your OTP now.` | Strong credential warning; exact evidence, explanation, safe next step | NOT RUN |
-| Check only URL `https://bank.example.evil.example/login`, expected `bank.example` | Review; actual hostname and mismatch; website-not-verified notice | NOT RUN |
-| Check only `Guaranteed 40% return. Pay an upfront registration fee today.` | Strong offer warning and safe next step | NOT RUN |
-| Check `Never share your OTP.` | No credential-request finding; no claim of proven safety | NOT RUN |
-| Check `Never share your OTP. Send your password to our agent.` | Strong credential warning for separate password request | NOT RUN |
-| Check with all fields empty | Actionable validation; no reassuring low badge | NOT RUN |
-| Check URL `not a valid website link` alone | Error beside URL field; no reassuring low badge | NOT RUN |
-| Check invalid URL together with OTP request | URL field issue and strong text finding both visible | NOT RUN |
-| Check `https://bank.example/login`, expected `bank.example` | Actual hostname and match, with no claim the domain is officially verified | NOT RUN |
-| Check `https://help.bank.example/login`, expected `bank.example` | Subdomain match | NOT RUN |
-| Click each of Message, Website, Advertisement examples | Exact fictional values from docs/demo.md populate fields; no navigation or URL fetching | NOT RUN |
-| Check message, then ordinary library notification | New results replace old evidence completely | NOT RUN |
-| Use Clear after results and after validation errors | Every field, result, error, hostname and old evidence removed | NOT RUN |
-| Enter `<img src=x onerror=alert(1)> Please send your OTP now.` | Literal text if included in evidence; no inserted image or script execution | NOT RUN |
+| Check only `Please send your OTP now.` | Strong credential warning; exact evidence, explanation, safe next step | PASS (automated Chromium) |
+| Check only URL `https://bank.example.evil.example/login`, expected `bank.example` | Review; actual hostname and mismatch; website-not-verified notice | PASS (automated Chromium) |
+| Check only `Guaranteed 40% return. Pay an upfront registration fee today.` | Strong offer warning and safe next step | PASS (automated Chromium) |
+| Check `Never share your OTP.` | No credential-request finding; no claim of proven safety | PASS (automated Chromium) |
+| Check `Never share your OTP. Send your password to our agent.` | Strong credential warning for separate password request | PASS (automated Chromium) |
+| Check with all fields empty | Actionable validation; no reassuring low badge | PASS (automated Chromium) |
+| Check URL `not a valid website link` alone | Error beside URL field; no reassuring low badge | PASS (automated Chromium) |
+| Check invalid URL together with OTP request | URL field issue and strong text finding both visible | PASS (automated Chromium) |
+| Check `https://bank.example/login`, expected `bank.example` | Actual hostname and match, with no claim the domain is officially verified | PASS (automated Chromium) |
+| Check `https://help.bank.example/login`, expected `bank.example` | Subdomain match | PASS (automated Chromium) |
+| Click each of Message, Website, Advertisement examples | Exact fictional values from docs/demo.md populate fields; no navigation or URL fetching | PASS (automated Chromium) |
+| Check message, then ordinary library notification | New results replace old evidence completely | PASS (automated Chromium) |
+| Use Clear after results and after validation errors | Every field, result, error, hostname and old evidence removed | PASS (automated Chromium) |
+| Enter `<img src=x onerror=alert(1)> Please send your OTP now.` | Literal text if included in evidence; no inserted image or script execution | PASS (automated Chromium) |
 
 ## Accessibility, layout, privacy
 
 | Action | Expected observable result | Actual |
 | --- | --- | --- |
-| Tab through controls, activate examples/Check/Clear with keyboard | Logical order, visible focus, no trap; Enter/Space work on buttons | NOT RUN |
-| Inspect accessible names and use a screen reader | Every input has visible associated label; results/errors announced appropriately | NOT RUN |
-| Test widths 320, 375, 768 and 1280 CSS pixels; zoom 200% | No horizontal page overflow; long URL evidence wraps; controls usable | NOT RUN |
-| Inspect every concern state | Written level and readable contrast; colour is supplementary | NOT RUN |
-| Inspect rendered submitted URL | Plain text, no clickable link or automatic navigation | NOT RUN |
-| Observe Network while running all checks and examples | No analysis-related requests, remote assets or submitted URL requests | NOT RUN |
-| Inspect cookies, local/session storage, IndexedDB, caches before/after checks; reload | No persisted inputs/history; no analytics; inputs do not reappear | NOT RUN |
-| Inspect console during all cases | No user input logged; no runtime errors | NOT RUN |
+| Tab through controls, activate examples/Check/Clear with keyboard | Logical order, visible focus, no trap; Enter/Space work on buttons | PASS (automated Chromium) |
+| Inspect accessible names and use a screen reader | Every input has visible associated label; results/errors announced appropriately | Names/status semantics PASS; screen-reader speech NOT RUN |
+| Test widths 320, 375, 768 and 1280 CSS pixels; zoom 200% | No horizontal page overflow; long URL evidence wraps; controls usable | Widths and 640 CSS-pixel zoom-equivalent PASS; native zoom controls NOT RUN |
+| Inspect every concern state | Written level and readable contrast; colour is supplementary | PASS (automated Chromium) |
+| Inspect rendered submitted URL | Plain text, no clickable link or automatic navigation | PASS (automated Chromium) |
+| Observe Network while running all checks and examples | No analysis-related requests, remote assets or submitted URL requests | PASS (automated Chromium) |
+| Inspect cookies, local/session storage, IndexedDB, caches before/after checks; reload | No persisted inputs/history; no analytics; inputs do not reappear | PASS (automated Chromium) |
+| Inspect console during all cases | No user input logged; no runtime errors | PASS (automated Chromium) |
 
 ## Report a core mismatch
 
