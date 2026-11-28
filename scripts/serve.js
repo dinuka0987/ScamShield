@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = await realpath(fileURLToPath(new URL('../', import.meta.url)));
 const port = Number(process.env.PORT ?? 3000);
+const hostname = process.env.SCAMSHIELD_HOST ?? '127.0.0.1';
 const contentTypes = new Map([
   ['.html', 'text/html; charset=utf-8'],
   ['.css', 'text/css; charset=utf-8'],
@@ -53,6 +54,6 @@ createServer(async (request, response) => {
   } catch {
     response.writeHead(404).end();
   }
-}).listen(port, '127.0.0.1', () => {
-  console.log(`ScamShield is listening on http://127.0.0.1:${port}/`);
+}).listen(port, hostname, () => {
+  console.log(`ScamShield is listening on ${hostname}:${port}`);
 });

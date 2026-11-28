@@ -24,6 +24,8 @@ Run the core performance measurements with `node scripts/benchmark.js`. This use
 
 The development server serves the website at `http://127.0.0.1:3000/`. Open that address in a browser on the same machine. No dependency installation or build step is required. `PORT=4173 npm start` selects a different port.
 
+For a managed cloud HTTP preview, configure port 3000 in the environment's HTTP Previews and run `SCAMSHIELD_HOST=0.0.0.0 npm start`. Open the preview URL provided by the platform. The regular `npm start` command binds to `127.0.0.1`.
+
 For browser verification, keep `npm start` running in one terminal, then run this in another terminal with Chromium installed.
 
 ```sh
@@ -41,6 +43,10 @@ Paste the original message or ad wording, a complete link, or both. Leave out pe
 Message/ad text accepts up to 20,000 characters. The URL and expected-domain fields each accept up to 2,048. Limits use JavaScript/HTML string-length units (UTF-16), including surrounding whitespace. Shorten a field when its size error appears. Accepted companion fields are still checked. The core validates field sizes before parsing and preserves the original evidence from accepted input.
 
 The Message, Website, and Advertisement buttons load fictional examples for you to check. The [demo guide](docs/demo.md) walks through all three.
+
+Run `node scripts/experiments.js` to compare 27 fictional cases with their expected functional outputs. `node scripts/experiments.js --json` exports the full inputs, expectations, actual results, and checks as JSON. The short fixtures are in [tests/core/fixtures/experiments.json](tests/core/fixtures/experiments.json), and the runner generates three oversized-field cases from `INPUT_LIMITS`.
+
+These team-authored examples exercise the documented rules. A matching-case count measures consistency with those examples. Real-world detection accuracy requires independent labelled data.
 
 ## Privacy and limitations
 
