@@ -1,6 +1,6 @@
 # Browser verification checklist
 
-Status: **25 automated Chromium browser checks passed** on 2026-11-28.
+Status: **26 automated Chromium browser checks passed** on 2026-11-28.
 The real website and analyzer were used. Run `node tests/browser/verify.mjs`
 with `npm start` running. Detailed evidence and limits: `results.md`.
 Screen-reader speech, physical devices, native zoom controls, Safari and
@@ -55,6 +55,7 @@ Lengths follow String.length (UTF-16), including whitespace, as defined in CONTR
 
 | Action | Expected observable result | Actual |
 | --- | --- | --- |
+| Use PC screens at 1280×720, 1366×768, 1440×900, 1890×908 and 1920×1080 | Wide two-panel layout, URL/domain row and all main inputs plus Check/Clear visible without scrolling for the fictional message flow | PASS (automated Chromium; native laptop and desktop screenshots inspected) |
 | Tab through controls, activate examples/Check/Clear with keyboard | Logical order, visible focus, no trap; Enter/Space work on buttons | PASS (automated Chromium) |
 | Inspect accessible names and use a screen reader | Every input has visible associated label; results/errors announced appropriately | Names/status semantics PASS; screen-reader speech NOT RUN |
 | Test widths 320, 375, 768 and 1280 CSS pixels; zoom 200% | No horizontal page overflow; long URL evidence wraps; controls usable | Widths and 640 CSS-pixel zoom-equivalent PASS; native zoom controls NOT RUN |

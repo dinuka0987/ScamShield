@@ -25,7 +25,7 @@
         <section class="intro" aria-labelledby="page-title">
           <div>
             <p class="eyebrow">A little pause. A safer next step.</p>
-            <h1 id="page-title">Pause before<br>you <span>trust.</span></h1>
+            <h1 id="page-title">Pause before <br>you <span>trust.</span></h1>
           </div>
           <div class="intro-copy">
             <p>Messages, links, and ads can look convincing. Take a second look before you click, share, or pay.</p>
@@ -55,17 +55,19 @@
                 <p class="field-hint" id="message-hint">Use the original wording. Leave out personal or confidential details. <span class="field-limit" id="message-limit"></span></p>
                 <p class="field-error" id="message-error" hidden></p>
               </div>
-              <div class="field">
-                <label for="website">Website link</label>
-                <input id="website" type="text" inputmode="url" placeholder="https://…" aria-describedby="website-hint website-error" autocomplete="off" autocapitalize="none" spellcheck="false">
-                <p class="field-hint" id="website-hint">We read the link as text. We never open or fetch it. <span class="field-limit" id="website-limit"></span></p>
-                <p class="field-error" id="website-error" hidden></p>
-              </div>
-              <div class="field">
-                <label for="expected-domain">Expected official domain <span class="optional">Optional</span></label>
-                <input id="expected-domain" type="text" inputmode="url" placeholder="e.g. bank.example" aria-describedby="domain-hint domain-error" autocomplete="off" autocapitalize="none" spellcheck="false">
-                <p class="field-hint" id="domain-hint">A domain or complete HTTP/HTTPS URL you already know. A match alone does not prove it is official. <span class="field-limit" id="domain-limit"></span></p>
-                <p class="field-error" id="domain-error" hidden></p>
+              <div class="link-fields">
+                <div class="field">
+                  <label for="website">Website link</label>
+                  <input id="website" type="text" inputmode="url" placeholder="https://…" aria-describedby="website-hint website-error" autocomplete="off" autocapitalize="none" spellcheck="false">
+                  <p class="field-hint" id="website-hint">We read the link as text. We never open or fetch it. <span class="field-limit" id="website-limit"></span></p>
+                  <p class="field-error" id="website-error" hidden></p>
+                </div>
+                <div class="field">
+                  <label for="expected-domain">Expected official domain <span class="optional">Optional</span></label>
+                  <input id="expected-domain" type="text" inputmode="url" placeholder="e.g. bank.example" aria-describedby="domain-hint domain-error" autocomplete="off" autocapitalize="none" spellcheck="false">
+                  <p class="field-hint" id="domain-hint">A domain or complete HTTP/HTTPS URL you already know. A match alone does not prove it is official. <span class="field-limit" id="domain-limit"></span></p>
+                  <p class="field-error" id="domain-error" hidden></p>
+                </div>
               </div>
               <p class="validation-summary" id="input-error" hidden></p>
               <div class="form-actions">
