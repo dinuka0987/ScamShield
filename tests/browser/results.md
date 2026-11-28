@@ -1,9 +1,11 @@
 # Browser verification results
 
-On 2026-11-28, Chromium **156.0.8078.79** on Linux completed **20 checks, all
-passed** against the actual local server and Member 1's analyzer. Tested UI and
-verification source: `3a84717129376eb48f5681e6fbda20bc63d3fed7`, based on main
-`c91900c`. Node.js: v24.22.3. No project dependencies were installed or added.
+On 2026-11-28, the issue #5 frontend follow-up completed **25 Chromium checks,
+all passed** against the actual local server and Member 1's bounded analyzer.
+Tested UI and verification source: `a0b278dc49d168b81261b4adde1df8649e54ad2e`,
+based on merged main `d20f15c82317de74499a2bb0245b52be063a7168`.
+Runtime: Chromium **156.0.8078.79**, Node.js v24.22.3, Linux x64. No project
+dependencies were installed or added. This supersedes the original 20-check run.
 
 ## Reproduce
 
@@ -17,7 +19,7 @@ npm start
 node tests/browser/verify.mjs
 ```
 
-`npm test`: **35 passed, 0 failed, 0 skipped**. Acceptance-only command:
+`npm test`: **44 passed, 0 failed, 0 skipped** (29 core + 15 acceptance). Acceptance-only command:
 `node --test tests/acceptance/*.test.js` (**15 passed**).
 
 The browser script requires Node >=22 and an installed `chromium`, overridable
@@ -38,20 +40,30 @@ It does not alter the application server or install packages.
 8. Invalid URL alongside valid text: both error and strong finding visible.
 9. Exact and legitimate subdomain matches with explicit limitations.
 10. Invalid expected domain alongside text: field issue and valid finding.
-11. Exact Message, Website and Advertisement examples replace fields without auto-checking.
-12. Repeated checks and input edits remove stale evidence.
-13. Clear removes all fields, errors, hostnames and results, and returns input focus.
-14. Literal HTML-like input and URL evidence render as text, without injected images,
+11. Visible hints use the shared INPUT_LIMITS values, are associated with their
+    fields, clarify character counting, and do not clip content using maxlength.
+12. Native browser insertion of 20,001 UTF-16 text units (including emoji) keeps
+    the whole value, shows a field error and suppresses the verdict without evidence.
+13. Oversized URL and expected-domain values each retain their full 2,049 units
+    and their errors while a valid companion OTP request produces a strong result.
+14. Oversized text keeps its complete value while a valid deceptive companion
+    URL is analyzed; no evidence is manufactured from the rejected text.
+15. Exact boundaries of 20,000 text units, 2,048 URL units and a 2,048-unit
+    expected-domain HTTP/HTTPS URL are accepted in full, with exact final evidence.
+16. Exact Message, Website and Advertisement examples replace fields without auto-checking.
+17. Repeated checks and input edits remove stale evidence.
+18. Clear removes all fields, errors, hostnames and results, and returns input focus.
+19. Literal HTML-like input and URL evidence render as text, without injected images,
     script, navigation or dialogs.
-15. Actual Tab/Enter/Space events operate Check, Clear and an example; visible focus.
-16. Accessibility tree exposes the three labelled textboxes and status live region.
-17. Hints, placeholders, buttons and three concern states meet 4.5:1 text contrast;
+20. Actual Tab/Enter/Space events operate Check, Clear and an example; visible focus.
+21. Accessibility tree exposes the three labelled textboxes and status live region.
+22. Hints, placeholders, buttons and three concern states meet 4.5:1 text contrast;
     text-field boundaries meet 3:1 against their background.
-18. No horizontal page overflow at 320, 375, 768 and 1280 CSS pixels, including a
+23. No horizontal page overflow at 320, 375, 768 and 1280 CSS pixels, including a
     long deceptive link; also checked 640 CSS pixels as a 200%-zoom-equivalent width.
-19. No requests during analysis; no storage writes, cookies, local/session storage,
+24. No requests during analysis; no storage writes, cookies, local/session storage,
     IndexedDB databases, caches, console calls or runtime errors in the exercised flow.
-20. Reload shows no saved inputs or previous results.
+25. Reload shows no saved inputs or previous results.
 
 The network trace contained only the document, local CSS, the frontend module,
 and the three analyzer modules on initial load and reload. No submitted domain
@@ -61,14 +73,31 @@ possible browser action or extension.
 ## Visual evidence and limits
 
 The successful run wrote `desktop-empty.png`, `desktop-result.png`,
-`mobile-result.png` and `results.json` into `/tmp/scamshield-evidence-dDbHbd`.
-Desktop and mobile captures were inspected. Re-running prints a new artifact
+`mobile-result.png`, `limit-errors-desktop.png` and `results.json` into
+`/tmp/scamshield-evidence-Vip0GL`.
+Desktop size-error and mobile result captures were inspected. Re-running prints a new artifact
 directory; these temporary files are not committed or guaranteed to persist.
 
-The initial browser-script keyboard simulation omitted Enter's text event;
-that test-harness issue was corrected to send the complete key event. A startup
-target-discovery race was also fixed with a bounded readiness wait. The final
-run above passed without application workarounds or weakened assertions.
+## Performance reproduction
+
+`node scripts/benchmark.js` completed all six fictional scenarios on the same
+merged core used above: Node.js v24.22.3, Linux x64, AMD EPYC 9V74 80-Core Processor.
+The script uses 20 warm-up runs and 100 measured samples per scenario.
+
+| Scenario | UTF-16 units | Median ms | Warm p95 ms |
+| --- | --- | --- | --- |
+| Typical credential request | 56 | 0.019 | 0.102 |
+| Ordinary message at limit | 20,000 | 2.564 | 3.442 |
+| Repeated links at limit | 20,000 | 4.566 | 5.050 |
+| Repeated credentials at limit | 20,000 | 5.058 | 5.565 |
+| Whitespace-padded message at limit | 20,000 | 0.329 | 0.407 |
+| Rejected oversized message | 1,000,000 | 0.006 | 0.006 |
+
+These are analyzer-only measurements from this run, not browser rendering times,
+universal latency guarantees or measures of detection accuracy. Member 1's
+benchmark and core source were not modified for this frontend follow-up.
+
+## Remaining manual checks
 
 Manual screen-reader speech, native browser zoom controls, physical devices,
 Firefox and Safari: **NOT RUN**. Accessibility-tree/status assertions do not

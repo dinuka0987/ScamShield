@@ -11,7 +11,7 @@ All examples below are fictional; `.example` domains are reserved examples.
 
 The website imports Member 1's real `src/analysis/analyze.js`. The core and
 independent acceptance tests passed before frontend implementation. The final
-checker passed 35 automated tests and 20 Chromium browser checks. Results and
+checker passed 44 automated tests and 25 Chromium browser checks. Results and
 remaining manual checks are recorded in `tests/browser/results.md`.
 Run `npm test`, `npm start`, and `node tests/browser/verify.mjs` before rehearsal.
 Keep the local server running while using the page. No mock results are used.
