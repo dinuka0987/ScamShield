@@ -45,10 +45,12 @@ for (const scenario of cases) {
     samples.push(performance.now() - start);
   }
   samples.sort((a, b) => a - b);
+  const middleIndex = samples.length / 2;
+  const median = (samples[middleIndex - 1] + samples[middleIndex]) / 2;
   results.push({
     scenario: scenario.name,
     inputLength: scenario.input.text.length,
-    medianMs: samples[49].toFixed(3),
+    medianMs: median.toFixed(3),
     p95Ms: samples[94].toFixed(3),
   });
 }

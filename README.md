@@ -62,11 +62,11 @@ The following core measurements used Node.js v24.22.3 on Linux x64 with an AMD E
 
 | Fictional input | Length | Median ms | 95th percentile ms |
 | --- | --- | --- | --- |
-| Typical credential request | 56 | 0.018 | 0.165 |
-| Ordinary message at the limit | 20,000 | 2.541 | 3.242 |
-| Repeated links at the limit | 20,000 | 4.906 | 5.961 |
-| Repeated credential requests at the limit | 20,000 | 5.280 | 6.132 |
-| Whitespace-padded message at the limit | 20,000 | 0.322 | 0.427 |
+| Typical credential request | 56 | 0.020 | 0.121 |
+| Ordinary message at the limit | 20,000 | 2.523 | 9.436 |
+| Repeated links at the limit | 20,000 | 4.718 | 7.580 |
+| Repeated credential requests at the limit | 20,000 | 5.126 | 5.550 |
+| Whitespace-padded message at the limit | 20,000 | 0.315 | 0.348 |
 | Oversized message | 1,000,000 | 0.006 | 0.006 |
 
 These measurements cover the synchronous analyzer on the recorded cloud machine. Browser rendering and other devices require their own measurements.
