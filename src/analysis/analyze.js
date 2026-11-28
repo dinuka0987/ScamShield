@@ -13,6 +13,7 @@ const steps = {
   credential: "Use the institution's official app or contact it through a channel you already know.",
   offer: 'Verify the offer or payment request independently before paying.',
   url: 'Find the official service independently before opening the submitted link.',
+  email: 'Contact the sender through a channel you already know before replying, sharing information, or opening a link.',
   low: 'Verify the sender or offer independently before clicking, sharing information, or paying.',
   input: 'Enter a message, ad, or complete HTTP or HTTPS URL to check.',
 };
@@ -68,7 +69,7 @@ export function analyze(input = {}) {
   return {
     level,
     findings,
-    nextStep: steps[hasInput ? nextStepKind ?? 'low' : 'input'],
+    nextStep: steps[hasInput ? nextStepKind === 'url' && emailFindings.length ? 'email' : nextStepKind ?? 'low' : 'input'],
     inputIssues,
     urls: urlResult.urls,
   };

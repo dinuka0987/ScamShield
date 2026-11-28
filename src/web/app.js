@@ -1,4 +1,5 @@
 import { analyze, INPUT_LIMITS } from '../analysis/analyze.js';
+import { initializeInputModes } from './input-modes.js';
 
 const form = document.querySelector('#check-form');
 const fields = {
@@ -182,4 +183,5 @@ for (const button of document.querySelectorAll('[data-example]')) {
   });
 }
 
+initializeInputModes({ fields, resetOutput });
 document.querySelector('#check-button').disabled = false;

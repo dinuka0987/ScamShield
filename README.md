@@ -1,6 +1,6 @@
 # ScamShield
 
-ScamShield helps people assess suspicious messages, links, and ads before clicking, sharing credentials, or paying. The browser checker accepts a message or ad, a complete HTTP or HTTPS URL, or both, with an optional expected domain. It explains the evidence and gives one safe next step.
+ScamShield helps people assess suspicious messages, links, and ads before clicking, sharing credentials, or paying. The browser checker accepts message/ad text, a complete HTTP or HTTPS URL, image/screenshot text recognized locally, and pasted plain-text email headers/body. An expected domain is optional. It explains the evidence and gives one safe next step.
 
 ## What it checks
 
@@ -26,7 +26,7 @@ Run the core performance measurements with `node scripts/benchmark.js`. This use
 
 The development server serves the website at `http://127.0.0.1:3000/`. Open that address in a browser on the same machine. No dependency installation or build step is required. `PORT=4173 npm start` selects a different port.
 
-The local server serves gzip model assets only under `src/web/` as `application/gzip`, preserving their compressed bytes without a `Content-Encoding` header. Browser OCR integration is tracked in [issue #12](https://github.com/dinuka0987/ScamShield/issues/12).
+The local server serves the pinned gzip model at `src/web/vendor/ocr/eng.traineddata.gz` as `application/gzip`, preserving their compressed bytes without a `Content-Encoding` header.
 
 For browser verification, keep `npm start` running in one terminal, then run this in another terminal with Chromium installed.
 
@@ -53,9 +53,15 @@ The build publishes `index.html`, `styles/`, `src/analysis/`, and `src/web/`, in
 
 ## Using the checker
 
-Paste the original message or ad wording, a complete link, or both. Leave out personal and confidential details. Enter an expected domain only when you already know it independently. Click Check for warning signs to see the evidence, explanation, and next step. Clear removes the inputs and results.
+Paste the original message or ad wording, a complete link, or both. Leave out personal and confidential details. Enter an expected domain only when you already know it independently. Click Check for warning signs to see the evidence, explanation, and next step. Clear removes all inputs, image previews, OCR workers, errors and results.
 
 Message/ad text accepts up to 20,000 characters. The URL and expected-domain fields each accept up to 2,048. Limits use JavaScript/HTML string-length units (UTF-16), including surrounding whitespace. Shorten a field when its size error appears. Accepted companion fields are still checked. The core validates field sizes before parsing and preserves the original evidence from accepted input.
+
+Choose **Image / screenshot** to select a PNG, JPEG or WebP (at most 8 MiB / 12 megapixels). Choose **Extract text**, wait for the local English OCR, then review/correct the editable text before pressing Check. Recognition does not automatically produce a verdict. Cancel stops the OCR worker; Clear also removes the file/preview. SVG, PDF, GIF, attachments, handwriting and other OCR languages are unsupported. OCR can misread or miss text; it does not authenticate an image or offer.
+
+Choose **Email** to paste From:, optional Reply-To:, Subject: and other plain-text header lines, an empty line, and the message body. The expected domain can be a domain or complete HTTP/HTTPS URL. No mailbox connection, HTML rendering, RFC/MIME decoding, attachment inspection, or SPF/DKIM/DMARC check is performed. Folded headers, text before the leading header block, and duplicate/ambiguous sender headers are not used for identity comparison. Supported address forms and metadata limitations are documented in CONTRACTS.md. The fictional email button demonstrates mismatched sender/reply domains and an OTP request.
+
+The optional standalone animated homepage is available at `/src/web/home.html`; its Check link opens the checker at `/`.
 
 The Message, Website, and Advertisement buttons load fictional examples for you to check. The [demo guide](docs/demo.md) walks through all three.
 
@@ -65,32 +71,33 @@ These team-authored examples exercise the documented rules. A matching-case coun
 
 ## Privacy and limitations
 
-Analysis runs locally in the browser with no runtime AI or API calls. The page uses local files and system fonts, and the loaded checker works offline. There are no accounts, database, analytics, or saved input history. Submitted links are inspected as text and remain non-clickable. Their content and redirects are never fetched.
+Risk analysis uses local JavaScript rules, with no remote AI/API calls. OCR uses a locally bundled Tesseract model in a worker, separate from those rules. The page uses local files and system fonts. Text/link checks use loaded modules; OCR additionally needs the bundled code/model served from this app’s own origin. No offline installation or service-worker cache is provided. There are no accounts, database, analytics, or saved input history. Submitted links are inspected as text and remain non-clickable. Their content and redirects are never fetched.
 
-Browser verification observed no analysis-related requests, storage writes, cookies, console errors, or restored inputs after reload in the exercised workflow. The temporary browser profile and screenshots created by the development test script use fictional test inputs.
+Browser verification observed only fixed same-origin application/OCR asset loads, blob previews and inline Wasm data. No image, email, recognized text or other submitted input was sent in a request. No storage writes, cookies, console calls/errors, or restored inputs after reload were observed; OCR language caching is disabled. The temporary browser profile and screenshots created by the development test script use fictional test inputs.
 
 The rules are English-language heuristics and can miss scams or flag legitimate messages. ScamShield does not verify websites, check reputation, scan for malware, or guarantee safety. An expected domain is user-supplied, and a matching hostname does not establish that it is official. Look up an official contact or website independently before acting.
 
 ## Verification
 
 - On 28 November 2026, `npm test` passed 91 tests on Node.js v24.22.3 with zero failures or skipped tests. The cases include the advertisement/email rules, protective wording, supported and unsupported email metadata, exact size boundaries, oversized fields, valid companion input, static builds, and gzip response bytes, MIME, path and method restrictions.
-- After `npm run build`, the built site was served locally and `SCAMSHIELD_URL=http://127.0.0.1:4178/ node tests/browser/verify.mjs` passed all 26 permanent browser checks on Chromium 156.0.8078.79. These exercised the real interface, shared limit hints, oversized input, accepted boundaries, valid companion fields, examples, Clear, keyboard actions, accessibility names, contrast, desktop viewport layout, responsive layout, literal markup, network activity, storage, and reload.
+- After `npm run build`, the built site was served locally and `SCAMSHIELD_URL=http://127.0.0.1:4184/ node tests/browser/verify.mjs` passed all 37 permanent browser checks on Chromium 156.0.8078.79. These include real PNG/JPEG/WebP OCR, edited/blank text, invalid/disguised/oversized images, Cancel/Clear worker termination, email and ad warnings, and the prior keyboard, desktop/mobile, contrast, limits, network/storage and reload checks. Worker network events are monitored too; only fixed asset GETs are allowed, with no input in paths, queries or bodies.
+- Seven independent homepage smoke checks passed for branding and the checker link, desktop/tablet/mobile overflow, mobile menu and keyboard focus, reduced motion, local resource loading and empty storage. The CTA opened the functional checker.
 - Desktop and mobile screenshots were inspected. The page wrapped long evidence at widths of 320, 375, 768, and 1280 CSS pixels, plus a zoom-equivalent width of 640 CSS pixels.
 - Manual screen-reader speech, native browser zoom controls, physical devices, Firefox, and Safari remain untested. The [browser checklist](tests/browser/checklist.md) and [browser results](tests/browser/results.md) describe the coverage and remaining manual checks.
-- The development server serves application assets and rejects requests for repository metadata and server-side files.
+- The development server serves application assets and rejects requests for repository metadata and server-side files. The model-only gzip route was checked against its exact compressed bytes with no Content-Encoding. All 10 vendored asset/license hashes matched both the provenance manifest and built copies; three official npm archives matched their recorded integrity, and nine bundled runtime/license files matched those archives byte-for-byte.
 
 The following core measurements used Node.js v24.22.3 on Linux x64 with an AMD EPYC 9V74, using 20 warm-up runs and 100 measured samples per case.
 
 | Fictional input | Length | Median ms | 95th percentile ms |
 | --- | --- | --- | --- |
-| Typical credential request | 56 | 0.034 | 0.151 |
-| Ordinary message at the limit | 20,000 | 6.022 | 9.878 |
-| Repeated links at the limit | 20,000 | 12.264 | 16.054 |
-| Repeated credential requests at the limit | 20,000 | 11.212 | 17.915 |
-| Whitespace-padded message at the limit | 20,000 | 3.180 | 3.446 |
-| Oversized message | 1,000,000 | 0.011 | 0.013 |
+| Typical credential request | 56 | 0.040 | 0.155 |
+| Ordinary message at the limit | 20,000 | 7.263 | 19.401 |
+| Repeated links at the limit | 20,000 | 13.023 | 22.867 |
+| Repeated credential requests at the limit | 20,000 | 11.667 | 17.154 |
+| Whitespace-padded message at the limit | 20,000 | 3.319 | 3.664 |
+| Oversized message | 1,000,000 | 0.012 | 0.014 |
 
-These measurements cover the synchronous analyzer on the recorded cloud machine. Browser rendering and other devices require their own measurements.
+These measurements cover the synchronous analyzer on the recorded cloud machine. OCR, browser rendering and other devices require separate measurements.
 
 ## Team
 
@@ -103,7 +110,7 @@ Codex assisted with development, tests, and documentation. The application uses 
 
 ## External reading
 
-The project brief supplied these references, which are linked for background reading. Their content was not retrieved or validated during this implementation. The application has no third-party runtime dependencies or bundled third-party assets.
+The project brief supplied these references, which are linked for background reading. Their content was not retrieved or validated during this implementation. The risk analyzer has no third-party dependencies. Image recognition bundles pinned Tesseract.js 6.0.1, tesseract.js-core 6.0.0 and English data 1.0.0 (about 11 MB of local assets). Licenses, transitive notices and package/file integrity records are in [src/web/vendor/ocr](src/web/vendor/ocr/README.md). Assets were retrieved from npm with normal integrity/TLS verification; no runtime CDN fallback is configured.
 
 - [Central Bank of Sri Lanka advisory on electronic scams](https://www.cbsl.gov.lk/sites/default/files/cbslweb_documents/press/pr/press_20221212_e_scams_e.pdf)
 - [Sri Lanka CERT Cyber Guardian, July 2024](https://www.cert.gov.lk/wp-content/uploads/cyber_gaurdian/issue10/July-News-Letter-2024-English.pdf)

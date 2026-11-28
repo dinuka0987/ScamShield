@@ -14,12 +14,13 @@ test('the server serves local web gzip bytes with explicit MIME and path/method 
   let child;
   try {
     await mkdir(join(root, 'scripts'));
-    await mkdir(join(root, 'src/web/vendor'), { recursive: true });
+    await mkdir(join(root, 'src/web/vendor/ocr'), { recursive: true });
     await mkdir(join(root, 'src/analysis'), { recursive: true });
     await writeFile(join(root, 'package.json'), '{"type":"module"}');
     await copyFile(new URL('../../scripts/serve.js', import.meta.url), join(root, 'scripts/serve.js'));
-    await writeFile(join(root, 'src/web/vendor/example.gz'), compressed);
+    await writeFile(join(root, 'src/web/vendor/ocr/eng.traineddata.gz'), compressed);
     await writeFile(join(root, 'src/web/.hidden.gz'), compressed);
+    await writeFile(join(root, 'src/web/vendor/ocr/other.gz'), compressed);
     await writeFile(join(root, 'src/analysis/example.gz'), compressed);
     child = spawn(process.execPath, [join(root, 'scripts/serve.js')], {
       env: { ...process.env, PORT: '0', SCAMSHIELD_HOST: '127.0.0.1' },
@@ -41,22 +42,22 @@ test('the server serves local web gzip bytes with explicit MIME and path/method 
       child.once('exit', code => { clearTimeout(timer); reject(new Error('Static server exited with ' + code)); });
     });
     const base = 'http://127.0.0.1:' + port;
-    const response = await fetch(base + '/src/web/vendor/example.gz');
+    const response = await fetch(base + '/src/web/vendor/ocr/eng.traineddata.gz');
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('content-type'), 'application/gzip');
     assert.equal(response.headers.get('content-encoding'), null);
     const body = Buffer.from(await response.arrayBuffer());
     assert.deepEqual(body, compressed);
     assert.equal(gunzipSync(body).toString(), 'fictional model fixture');
-    const head = await fetch(base + '/src/web/vendor/example.gz', { method: 'HEAD' });
+    const head = await fetch(base + '/src/web/vendor/ocr/eng.traineddata.gz', { method: 'HEAD' });
     assert.equal(head.status, 200);
     assert.equal(head.headers.get('content-encoding'), null);
     assert.equal((await head.arrayBuffer()).byteLength, 0);
 
-    for (const path of ['/src/web/.hidden.gz', '/src/analysis/example.gz', '/package.json']) {
+    for (const path of ['/src/web/.hidden.gz', '/src/web/vendor/ocr/other.gz', '/src/analysis/example.gz', '/package.json']) {
       assert.equal((await fetch(base + path)).status, 404, path);
     }
-    assert.equal((await fetch(base + '/src/web/vendor/example.gz', { method: 'POST' })).status, 405);
+    assert.equal((await fetch(base + '/src/web/vendor/ocr/eng.traineddata.gz', { method: 'POST' })).status, 405);
     const traversal = await new Promise((resolve, reject) => {
       const call = request({ hostname: '127.0.0.1', port, path: '/src/web/../analysis/example.gz' }, result => {
         result.resume();
