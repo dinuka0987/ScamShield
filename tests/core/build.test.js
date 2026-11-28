@@ -57,3 +57,44 @@ test('static deployment copies application assets and recovers after a failed bu
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('GitHub Pages build supports the project prefix without changing local OCR assets', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'scamshield-pages-test-'));
+  const files = {
+    'package.json': '{"type":"module"}',
+    'index.html': '<link href="/styles/main.css"><script src="/src/web/app.js"></script><a href="/">Home</a><a href="#check">Check</a><a href="https://example.org/">External</a>',
+    'styles/main.css': 'body { color: black; }',
+    'src/analysis/analyze.js': 'export const example = true;',
+    'src/web/app.js': 'import "../analysis/analyze.js";',
+    'src/web/home.html': '<a href="/fraud-checker/">Check</a>',
+    'src/web/ocr-frame.html': '<script type="module" src="./ocr-runner.js"></script>',
+    'src/web/vendor/ocr/eng.traineddata.gz': Buffer.from([31, 139, 8, 0]),
+    'src/web/vendor/ocr/LICENSE': 'Fictional licence fixture.',
+  };
+  try {
+    for (const [path, content] of Object.entries(files)) {
+      const target = join(root, path);
+      await mkdir(dirname(target), { recursive: true });
+      await writeFile(target, content);
+    }
+    await mkdir(join(root, 'scripts'));
+    for (const name of ['build.js', 'build-pages.js']) {
+      await copyFile(new URL('../../scripts/' + name, import.meta.url), join(root, 'scripts', name));
+    }
+    execFileSync(process.execPath, [join(root, 'scripts/build-pages.js')], { stdio: 'pipe' });
+    const html = await readFile(join(root, 'dist/index.html'), 'utf8');
+    assert.match(html, /href="\/ScamShield\/styles\/main.css"/);
+    assert.match(html, /src="\/ScamShield\/src\/web\/app.js"/);
+    assert.match(html, /href="\/ScamShield\/"/);
+    assert.match(html, /href="#check"/);
+    assert.match(html, /href="https:\/\/example.org\/"/);
+    assert.equal(await readFile(join(root, 'dist/src/web/home.html'), 'utf8'), '<a href="/ScamShield/fraud-checker/">Check</a>');
+    await access(join(root, 'dist/.nojekyll'));
+    for (const name of ['src/web/app.js', 'src/web/ocr-frame.html', 'src/web/vendor/ocr/eng.traineddata.gz', 'src/web/vendor/ocr/LICENSE']) {
+      assert.deepEqual(await readFile(join(root, 'dist', name)), Buffer.from(files[name]));
+    }
+    await assert.rejects(access(join(root, 'dist/package.json')), { code: 'ENOENT' });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
