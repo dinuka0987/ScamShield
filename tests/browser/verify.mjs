@@ -109,8 +109,8 @@ async function key(key, code, virtualKey) {
   await send('Input.dispatchKeyEvent', { ...params, type: 'keyUp' });
 }
 
-async function screenshot(name) {
-  const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+async function screenshot(name, viewportOnly = false) {
+  const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: !viewportOnly });
   await writeFile(join(artifacts, name), Buffer.from(data, 'base64'));
 }
 
@@ -439,6 +439,36 @@ try {
     ]) {
       await check(input);
       for (const item of await contrast()) assert.ok(item.ratio >= item.minimum, `${item.label}: ${item.ratio}`);
+    }
+  });
+  await test('PC layout uses screen width and keeps all inputs and actions visible on laptops and monitors', async () => {
+    for (const [width, height] of [[1280, 720], [1366, 768], [1440, 900], [1890, 908], [1920, 1080]]) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+      await check({ text: 'Your account will be blocked. Send your OTP to our agent immediately.' });
+      await evaluate('scrollTo(0, 0)');
+      const layout = await evaluate(`(() => {
+        const rect = selector => document.querySelector(selector).getBoundingClientRect().toJSON();
+        return {
+          viewportWidth: innerWidth, viewportHeight: innerHeight,
+          pageWidth: document.documentElement.scrollWidth,
+          shell: rect('.page-shell'), checker: rect('.checker-panel'), results: rect('.results-panel'),
+          website: rect('#website'), domain: rect('#expected-domain'),
+          controls: ['#message', '#website', '#expected-domain', '#check-button', '#clear-button'].map(rect),
+        };
+      })()`);
+      assert.ok(layout.pageWidth <= layout.viewportWidth, `Horizontal overflow at ${width}`);
+      assert.ok(layout.shell.width >= width * .82, `PC screen underused at ${width}`);
+      assert.ok(layout.results.left >= layout.checker.right - 1, 'Input and results panels must be side by side');
+      assert.ok(Math.abs(layout.website.top - layout.domain.top) <= 1, 'URL and expected domain must share a row');
+      for (const control of layout.controls) {
+        assert.ok(control.top >= 0 && control.bottom <= height, `A primary control is below the fold at ${width}x${height}: bottom ${control.bottom}`);
+      }
+      if (width === 1366 || width === 1920) {
+        // A real pointer click on the page clears keyboard modality for the visual capture.
+        await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 10, y: 10, button: 'left', clickCount: 1 });
+        await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 10, y: 10, button: 'left', clickCount: 1 });
+        await screenshot(`pc-${width}x${height}.png`, true);
+      }
     }
   });
   await test('mobile/tablet/desktop layouts wrap long evidence without page overflow', async () => {
