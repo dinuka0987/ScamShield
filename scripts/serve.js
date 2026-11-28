@@ -1,0 +1,58 @@
+import { createServer } from 'node:http';
+import { readFile, realpath } from 'node:fs/promises';
+import { extname, join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = await realpath(fileURLToPath(new URL('../', import.meta.url)));
+const port = Number(process.env.PORT ?? 3000);
+const contentTypes = new Map([
+  ['.html', 'text/html; charset=utf-8'],
+  ['.css', 'text/css; charset=utf-8'],
+  ['.js', 'text/javascript; charset=utf-8'],
+  ['.mjs', 'text/javascript; charset=utf-8'],
+  ['.svg', 'image/svg+xml'],
+  ['.png', 'image/png'],
+  ['.webp', 'image/webp'],
+  ['.jpg', 'image/jpeg'],
+  ['.ico', 'image/x-icon'],
+  ['.woff2', 'font/woff2'],
+]);
+
+function isApplicationAsset(path) {
+  return (path === 'index.html' || /^(?:styles|src\/(?:analysis|web))\//.test(path))
+    && path.split('/').every(segment => segment && !segment.startsWith('.'))
+    && contentTypes.has(extname(path));
+}
+
+createServer(async (request, response) => {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    response.writeHead(405, { Allow: 'GET, HEAD' }).end();
+    return;
+  }
+
+  try {
+    const requestedPath = decodeURIComponent(request.url.split('?')[0]);
+    const asset = requestedPath === '/' ? 'index.html' : requestedPath.slice(1);
+    if (!requestedPath.startsWith('/') || requestedPath.includes('\\') || !isApplicationAsset(asset)) {
+      response.writeHead(404).end();
+      return;
+    }
+
+    const path = await realpath(join(root, asset));
+    const resolvedAsset = relative(root, path).split(sep).join('/');
+    if (resolvedAsset !== asset) {
+      response.writeHead(404).end();
+      return;
+    }
+
+    const body = await readFile(path);
+    response.writeHead(200, {
+      'Content-Type': contentTypes.get(extname(asset)),
+      'X-Content-Type-Options': 'nosniff',
+    }).end(request.method === 'HEAD' ? undefined : body);
+  } catch {
+    response.writeHead(404).end();
+  }
+}).listen(port, '127.0.0.1', () => {
+  console.log(`ScamShield is listening on http://127.0.0.1:${port}/`);
+});
