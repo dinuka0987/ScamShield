@@ -502,6 +502,9 @@ try {
     const email = await check({ text: 'From: help@bank.example\nReply-To: staff@bank.example\nSubject: Statement ready\n\nYour statement is available in the app.', expectedDomain: 'bank.example' });
     assert.equal(email.level, 'low');
     assert.match(email.result, /This does not prove safety/);
+    const mismatch = await check({ text: 'From: notice@other.example\n\nYour statement is available.', expectedDomain: 'bank.example' });
+    assert.equal(mismatch.level, 'review');
+    assert.match(mismatch.result, /sender.*before replying/);
     await evaluate("document.querySelector('#clear-button').click()");
     const ad = await check({ text: '99% off every laptop at our store.' });
     assert.equal(ad.level, 'review');

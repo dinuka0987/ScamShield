@@ -61,6 +61,7 @@ test('email From domain outside the expected boundary is review evidence', () =>
   const result = checked({ text, expectedDomain: 'bank.example' });
   assert.equal(result.level, 'review');
   assert.ok(result.findings.some(f => f.evidence === 'notice@bank.example.evil.example'));
+  assert.match(result.nextStep, /sender.*before replying/);
 });
 
 test('email From and Reply-To mismatch merits review', () => {
