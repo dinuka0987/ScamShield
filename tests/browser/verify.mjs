@@ -212,6 +212,18 @@ try {
   await screenshot('desktop-empty.png');
   const initialRequests = requests.length;
 
+  await test('optional Gemini panel requires consent and opening it never transmits content', async () => {
+    const before = requests.length;
+    await evaluate("document.querySelector('#gemini-panel').open = true");
+    assert.equal(await evaluate("document.querySelector('#gemini-consent').checked"), false);
+    if (!await evaluate("document.querySelector('meta[name=scamshield-gemini-endpoint]').content")) {
+      assert.equal(await evaluate("document.querySelector('#gemini-button').disabled"), true);
+      assert.match(await evaluate("document.querySelector('#gemini-availability').textContent"), /not connected/);
+    }
+    assert.equal(requests.length, before);
+    await evaluate("document.querySelector('#gemini-panel').open = false");
+  });
+
   await test('message-only: real credential evidence, ordered result sections, live announcement', async () => {
     const result = await check({ text: 'Please send your OTP now.' });
     assert.equal(result.level, 'strong');
@@ -702,6 +714,7 @@ try {
     await Promise.all([...attachmentChecks]);
     const assets = new Set([
       '/', '/fraud-checker', '/fraud-checker/', '/fraud-checker/index.html', '/styles/main.css', '/src/web/app.js', '/src/web/input-modes.js', '/src/web/image-ocr.js',
+      '/src/web/gemini.js', '/src/web/gemini-contract.js',
       '/src/analysis/analyze.js', '/src/analysis/text.js', '/src/analysis/urls.js', '/src/analysis/communications.js',
       '/src/web/ocr-frame.html', '/src/web/ocr-runner.js', '/src/web/vendor/ocr/tesseract.esm.min.js',
       '/src/web/vendor/ocr/worker.min.js', '/src/web/vendor/ocr/eng.traineddata.gz',

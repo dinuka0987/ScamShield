@@ -1,5 +1,9 @@
 # ScamShield demonstration
 
+This script demonstrates the **local checker**. The optional Gemini action is
+separate and sends approved content to Google; see `gemini.md` for setup.
+Do not present simulated integration-test replies as live Gemini output.
+
 ## The decision
 
 Before clicking, sending credentials, or paying, ask: “What warning signs
@@ -11,7 +15,8 @@ All examples below are fictional; `.example` domains are reserved examples.
 
 The website imports Member 1's real `src/analysis/analyze.js`. The core and
 independent acceptance tests passed before frontend implementation. The final
-checker passed 44 automated tests and 25 Chromium browser checks. Results and
+feature branch passed 106 automated tests, 39 local-only Chromium checks and
+12 additional Gemini UI/HTTP checks with simulated Google responses. Results and
 remaining manual checks are recorded in `tests/browser/results.md`.
 Run `npm test`, `npm start`, and `node tests/browser/verify.mjs` before rehearsal.
 Keep the local server running while using the page. No mock results are used.
@@ -23,7 +28,7 @@ No official competition cutoff was supplied. If one is supplied, stop at it
 and reserve the final 30 minutes for integration, tests, rehearsal, and submission.
 
 1. **0:00–0:25 — Problem and privacy.** Explain the decision above. Analysis
-   stays in the browser, with no account, runtime AI, submitted-link fetching,
+   for this local action stays in the browser, with no account, runtime AI, submitted-link fetching,
    or saved history. Browser verification observed no requests during analysis,
    no persisted input, and only local application files loaded.
 2. **0:25–1:10 — Message.** Use the Message example:

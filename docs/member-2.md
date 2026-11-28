@@ -1,5 +1,36 @@
 # Member 2 handoff
 
+## Current optional Gemini feature
+
+User-authorized branch: `codex/gemini-integration`, based on main `0163b65`.
+The user chose a Vercel serverless backend and will configure the project and
+server-side secret. `api/gemini.js` wraps a bounded, validated Node handler;
+the key is read from the server environment and never copied into static output.
+The optional frontend action needs explicit consent and supports text, emails,
+image inclusion and English/Sinhala/Tamil explanations. Local results remain
+independent and available when Gemini is unavailable. V1 analyzer source is
+unchanged. Shared server/build/docs/test changes are necessary for the complete
+feature and were coordinated in GitHub issue #22 under the user's authorization.
+
+Configuration: `docs/gemini.md` and key-free `.env.example`. Static Pages needs
+an absolute public HTTPS backend endpoint; Vercel's own frontend may use
+`/api/gemini`. No endpoint means the static AI action is disabled. Google model
+selection is explicit; there is no hardcoded/paid fallback or free-usage claim.
+Existing UI style, local English OCR, evidence and validation are preserved.
+
+Validation: **106 automated tests**, **39 local-only browser checks** on each
+of the Node server and Pages output, plus **12 AI integration browser checks**
+with explicitly simulated Google responses through the actual HTTP bridge.
+Both builds and ten OCR hashes passed. Latest evidence and limits are recorded
+at the top of `tests/browser/results.md`. No dependencies added.
+
+**Still required for live operation:** a configured `GEMINI_API_KEY`, available
+vision/structured-output `GEMINI_MODEL`, allowed frontend origins, and a Vercel
+backend URL; then a real provider/hosted smoke test. The user is configuring
+these. No real Google request, Vercel deployment or model-quality evaluation
+was possible here. The live Pages/main branches are untouched by this feature;
+Member 1 reviews/integrates the PR before release.
+
 ## Current checker theme alignment
 
 The user requested matching the checker to the homepage's fonts, colors,

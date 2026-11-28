@@ -9,7 +9,7 @@ test('static deployment copies application assets and recovers after a failed bu
   const root = await mkdtemp(join(tmpdir(), 'scamshield-static-test-'));
   const output = join(root, 'dist');
   const assets = {
-    'index.html': '<!doctype html><title>Checker fixture</title>',
+    'index.html': '<!doctype html><title>Checker fixture</title><meta name="scamshield-gemini-endpoint" content="">',
     'src/web/home.html': '<!doctype html><title>Home fixture</title><a href="/fraud-checker">Check</a>',
     'styles/main.css': 'body { color: black; }',
     'src/analysis/analyze.js': 'export const example = true;',
@@ -29,11 +29,17 @@ test('static deployment copies application assets and recovers after a failed bu
     await copyFile(new URL('../../scripts/build.js', import.meta.url), join(root, 'scripts/build.js'));
     await writeFile(join(root, 'package.json'), '{"type":"module"}');
     await writeFile(join(root, 'README.md'), 'Development documentation fixture.');
+    await mkdir(join(root, 'src/server'), { recursive: true });
+    await mkdir(join(root, 'api'));
+    await writeFile(join(root, 'src/server/gemini.js'), 'Fictional server-only fixture.');
+    await writeFile(join(root, 'api/gemini.js'), 'Fictional backend fixture.');
+    await writeFile(join(root, '.env.local'), 'GEMINI_API_KEY=fictional-private-fixture');
     await writeFile(join(root, 'src/web/.private-fixture'), 'Fictional private marker.');
 
-    const build = () => execFileSync(process.execPath, [join(root, 'scripts/build.js')], {
+    const build = (endpoint = '') => execFileSync(process.execPath, [join(root, 'scripts/build.js')], {
       encoding: 'utf8',
       stdio: 'pipe',
+      env: { ...process.env, SCAMSHIELD_GEMINI_ENDPOINT: endpoint, GEMINI_API_KEY: 'fictional-not-for-static-output' },
     });
     build();
     for (const [path, content] of Object.entries(assets)) {
@@ -41,7 +47,7 @@ test('static deployment copies application assets and recovers after a failed bu
       assert.deepEqual(await readFile(join(output, publishedPath)), Buffer.from(content));
     }
     assert.equal(await readFile(join(output, 'index.html'), 'utf8'), assets['src/web/home.html']);
-    for (const path of ['README.md', 'package.json', 'scripts/build.js', 'src/web/.private-fixture']) {
+    for (const path of ['README.md', 'package.json', 'scripts/build.js', 'src/web/.private-fixture', 'src/server/gemini.js', 'api/gemini.js', '.env.local']) {
       await assert.rejects(access(join(output, path)), { code: 'ENOENT' });
     }
 
@@ -57,6 +63,16 @@ test('static deployment copies application assets and recovers after a failed bu
     build();
     assert.deepEqual(await readFile(join(output, 'index.html')), Buffer.from(assets['src/web/home.html']));
     assert.deepEqual(await readFile(join(output, 'fraud-checker/index.html')), Buffer.from(assets['index.html']));
+    build('https://ai.scamshield.example/api/gemini');
+    const configured = await readFile(join(output, 'fraud-checker/index.html'), 'utf8');
+    assert.ok(configured.includes('content="https://ai.scamshield.example/api/gemini"'));
+    assert.ok(!configured.includes('fictional-not-for-static-output'));
+    build('/api/gemini');
+    assert.match(await readFile(join(output, 'fraud-checker/index.html'), 'utf8'), /content="\/api\/gemini"/);
+    for (const endpoint of ['javascript:alert(1)', 'https://user:password@ai.example/api/gemini', 'https://ai.example/api/gemini?key=private']) {
+      assert.throws(() => build(endpoint));
+      await assert.rejects(access(output), { code: 'ENOENT' });
+    }
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -66,7 +82,7 @@ test('GitHub Pages build supports the project prefix without changing local OCR 
   const root = await mkdtemp(join(tmpdir(), 'scamshield-pages-test-'));
   const files = {
     'package.json': '{"type":"module"}',
-    'index.html': '<link href="/styles/main.css"><script src="/src/web/app.js"></script><a href="/">Home</a><a href="#check">Check</a><a href="https://example.org/">External</a>',
+    'index.html': '<meta name="scamshield-gemini-endpoint" content=""><link href="/styles/main.css"><script src="/src/web/app.js"></script><a href="/">Home</a><a href="#check">Check</a><a href="https://example.org/">External</a>',
     'styles/main.css': 'body { color: black; }',
     'src/analysis/analyze.js': 'export const example = true;',
     'src/web/app.js': 'import "../analysis/analyze.js";',
@@ -85,7 +101,7 @@ test('GitHub Pages build supports the project prefix without changing local OCR 
     for (const name of ['build.js', 'build-pages.js']) {
       await copyFile(new URL('../../scripts/' + name, import.meta.url), join(root, 'scripts', name));
     }
-    execFileSync(process.execPath, [join(root, 'scripts/build-pages.js')], { stdio: 'pipe' });
+    execFileSync(process.execPath, [join(root, 'scripts/build-pages.js')], { stdio: 'pipe', env: { ...process.env, SCAMSHIELD_GEMINI_ENDPOINT: '' } });
     const html = await readFile(join(root, 'dist/fraud-checker/index.html'), 'utf8');
     assert.match(html, /href="\/ScamShield\/styles\/main.css"/);
     assert.match(html, /src="\/ScamShield\/src\/web\/app.js"/);
@@ -99,6 +115,10 @@ test('GitHub Pages build supports the project prefix without changing local OCR 
       assert.deepEqual(await readFile(join(root, 'dist', name)), Buffer.from(files[name]));
     }
     await assert.rejects(access(join(root, 'dist/package.json')), { code: 'ENOENT' });
+    execFileSync(process.execPath, [join(root, 'scripts/build-pages.js')], { stdio: 'pipe', env: { ...process.env, SCAMSHIELD_GEMINI_ENDPOINT: 'https://ai.example/api/gemini' } });
+    assert.match(await readFile(join(root, 'dist/fraud-checker/index.html'), 'utf8'), /content="https:\/\/ai.example\/api\/gemini"/);
+    assert.throws(() => execFileSync(process.execPath, [join(root, 'scripts/build-pages.js')], { stdio: 'pipe', env: { ...process.env, SCAMSHIELD_GEMINI_ENDPOINT: '/api/gemini' } }));
+    await assert.rejects(access(join(root, 'dist')), { code: 'ENOENT' });
   } finally {
     await rm(root, { recursive: true, force: true });
   }

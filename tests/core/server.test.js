@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -22,6 +22,9 @@ test('the server serves local web gzip bytes with explicit MIME and path/method 
     await writeFile(join(root, 'src/web/home.html'), homepage);
     await writeFile(join(root, 'index.html'), checker);
     await copyFile(new URL('../../scripts/serve.js', import.meta.url), join(root, 'scripts/serve.js'));
+    await cp(new URL('../../src/server/', import.meta.url), join(root, 'src/server'), { recursive: true });
+    await cp(new URL('../../src/analysis/', import.meta.url), join(root, 'src/analysis'), { recursive: true });
+    await copyFile(new URL('../../src/web/gemini-contract.js', import.meta.url), join(root, 'src/web/gemini-contract.js'));
     await writeFile(join(root, 'src/web/vendor/ocr/eng.traineddata.gz'), compressed);
     await writeFile(join(root, 'src/web/vendor/ocr/other.gz'), compressed);
     await writeFile(join(root, 'src/web/vendor/example.gz'), compressed);
@@ -64,7 +67,7 @@ test('the server serves local web gzip bytes with explicit MIME and path/method 
     assert.equal(head.headers.get('content-encoding'), null);
     assert.equal((await head.arrayBuffer()).byteLength, 0);
 
-    for (const path of ['/src/web/.hidden.gz', '/src/analysis/example.gz', '/src/web/vendor/example.gz', '/src/web/vendor/ocr/other.gz', '/package.json']) {
+    for (const path of ['/src/web/.hidden.gz', '/src/analysis/example.gz', '/src/web/vendor/example.gz', '/src/web/vendor/ocr/other.gz', '/package.json', '/src/server/gemini.js', '/api/gemini.js']) {
       assert.equal((await fetch(base + path)).status, 404, path);
     }
     assert.equal((await fetch(base + '/src/web/vendor/ocr/eng.traineddata.gz', { method: 'POST' })).status, 405);

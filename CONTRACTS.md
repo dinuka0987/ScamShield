@@ -92,3 +92,31 @@ This is not RFC email/MIME parsing, inbox access, SPF/DKIM/DMARC authentication,
 attachment inspection, reputation lookup, image-authenticity verification,
 or financial advice. Findings can be wrong; no signal proves an offer/sender
 genuine or fake. The input and output shapes and severity values stay V1.
+
+Optional Gemini HTTP contract (separate from analyze/V1)
+
+POST /api/gemini, JSON content type, explicit consent:true and an allowed Origin.
+Body: { consent:true, mode:"text"|"image"|"email", language:"en"|"si"|"ta",
+  text:string, url:string, expectedDomain:string,
+  image?:{ mimeType:"image/jpeg", data:canonicalBase64 } }
+Text/URL/expected-domain bounds reuse INPUT_LIMITS. An invalid/oversized AI
+request is rejected in full before provider access; V1 companion-field behavior
+is unchanged for the independent local action. Normalized images are at most
+2 MiB and 1600 pixels per side; the whole JSON body is at most 3,000,000 bytes.
+
+Success: { assessment:{ level:"strong"|"review"|"low", summary:string,
+  extractedText:string, findings:[{category, severity, source, evidence,
+  explanation}], nextSteps:[string] }, language, model }
+category: credential|pressure|offer|identity|link|other.
+severity: strong|review|info. source: text|url|image.
+Summary <=1200 units; at most 12 findings; evidence 1..500 units; explanation
+1..1200 units; 1..5 next steps each 1..600 units. Evidence must be an exact
+substring of its source. Image evidence is checked against the returned
+model-reported extractedText (<=20000), not independently verified OCR.
+Without an image, extractedText is empty. Level follows the strongest finding.
+
+Failure: non-2xx { error:{code,message} }; no assessment or fallback AI verdict.
+Responses are no-store. Quota/availability/configuration/validation errors and
+timeouts leave the independent local checker available. No provider data or
+timestamps are added to V1. Gemini must not fetch URLs or claim authentication.
+Configuration, CORS/rate-limit scope and live-test limits: docs/gemini.md.

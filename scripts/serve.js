@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFile, realpath } from 'node:fs/promises';
 import { extname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { geminiHandler } from '../src/server/gemini.js';
 
 const root = await realpath(fileURLToPath(new URL('../', import.meta.url)));
 const port = Number(process.env.PORT ?? 3000);
@@ -35,7 +36,11 @@ function isApplicationAsset(path) {
     && (extension !== '.gz' || path === 'src/web/vendor/ocr/eng.traineddata.gz');
 }
 
-const server = createServer(async (request, response) => {
+export const server = createServer(async (request, response) => {
+  if (request.url.split('?')[0] === '/api/gemini') {
+    await geminiHandler(request, response);
+    return;
+  }
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405, { Allow: 'GET, HEAD' }).end();
     return;
@@ -56,7 +61,8 @@ const server = createServer(async (request, response) => {
       return;
     }
 
-    const body = await readFile(path);
+    let body = await readFile(path);
+    if (asset === 'index.html') body = Buffer.from(body.toString('utf8').replace('<meta name="scamshield-gemini-endpoint" content="">', '<meta name="scamshield-gemini-endpoint" content="/api/gemini">'));
     response.writeHead(200, {
       'Content-Type': contentTypes.get(extname(asset)),
       'X-Content-Type-Options': 'nosniff',

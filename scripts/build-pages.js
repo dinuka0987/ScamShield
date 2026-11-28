@@ -1,5 +1,5 @@
 import './build.js';
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,6 +21,12 @@ async function prepareDirectory(directory) {
   }
 }
 
-await prepareDirectory(output);
-await writeFile(join(output, '.nojekyll'), '');
+try {
+  if (process.env.SCAMSHIELD_GEMINI_ENDPOINT?.trim() === '/api/gemini') throw new Error('GitHub Pages needs an absolute HTTPS SCAMSHIELD_GEMINI_ENDPOINT for its separately hosted backend.');
+  await prepareDirectory(output);
+  await writeFile(join(output, '.nojekyll'), '');
+} catch (error) {
+  await rm(output, { recursive: true, force: true });
+  throw error;
+}
 console.log('GitHub Pages output prepared for ' + projectPath);

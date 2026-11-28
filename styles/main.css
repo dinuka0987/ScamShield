@@ -166,6 +166,29 @@ form[data-input-mode="image"] textarea, form[data-input-mode="email"] textarea {
 .site-footer { border-top: 1px solid #ffffff16; min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); line-height: 1.8; }
 .site-footer span span { margin: 0 9px; color: var(--cyan); }
 .link-fields { display: contents; }
+.ai-panel { margin-top: 18px; border: 1px solid #465487; border-radius: 14px; background: #171b3399; padding: 12px 14px; }
+.ai-panel summary { cursor: pointer; font-size: 13px; font-weight: 650; color: #d5ccff; }
+.ai-panel summary span { float: right; font-size: 10px; letter-spacing: 1px; color: #b2c9ff; }
+.ai-panel > p, #gemini-disclosure, #gemini-status { font-size: 12px; line-height: 1.7; color: #b2bcd4; margin: 12px 0; }
+.ai-panel select { width: 100%; min-width: 0; font: inherit; font-size: 14px; color: var(--ink); background: #0b1222; border: 1px solid #60749e; border-radius: 10px; padding: 10px; margin: 0 0 14px; }
+.ai-checkbox { align-items: flex-start; gap: 10px; font-size: 12px; line-height: 1.7; font-weight: 400; }
+.ai-checkbox input { flex: 0 0 18px; width: 18px; height: 18px; padding: 0; margin: 2px 0 0; accent-color: var(--blue); }
+.ai-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.ai-actions button { min-width: 0; font-size: 12px; }
+.ai-result { border-top: 1px solid #465487; padding: 22px 0; margin-top: 12px; overflow-wrap: anywhere; }
+.ai-result h3 { margin: 0 0 15px; font-size: 17px; }
+.ai-result h4 { margin: 16px 0 10px; font-size: 13px; }
+.ai-result p, .ai-result li, .ai-result summary { font-size: 13px; line-height: 1.8; color: #c9d8ec; }
+.ai-result ol, .ai-result ul { padding-left: 22px; }
+.ai-result li { margin-bottom: 10px; }
+.ai-result .ai-disclaimer { font-size: 11px; color: var(--muted); }
+.ai-risk { padding: 14px 16px; border: 1px solid; border-radius: 12px; }
+.ai-risk p { color: inherit; font-size: 10px; font-weight: 650; text-transform: uppercase; letter-spacing: 1px; margin: 0; }
+.ai-risk h4 { font-size: 20px; line-height: 1.4; margin: 5px 0 0; }
+.ai-risk[data-level="strong"] { background: #3b2334; border-color: #9c5369; color: #ffc6d2; }
+.ai-risk[data-level="review"] { background: #382f1c; border-color: #9b8349; color: #ffe0a1; }
+.ai-risk[data-level="low"] { background: #173c37; border-color: #427e71; color: #b9f8e0; }
+.ai-transcript { white-space: pre-wrap; font: inherit; font-size: 13px; padding: 12px; background: #0b1222; border: 1px solid #465c87; border-radius: 10px; }
 /* Desktop is a working checker, with the primary controls above the fold.
    Keep natural page growth for long findings, validation and text zoom. */
 @media (min-width: 1100px) {
