@@ -12,11 +12,18 @@
   </head>
   <body>
     <a class="skip-link" href="#checker">Skip to checker</a>
+    <div class="ambient" aria-hidden="true">
+      <span class="particle" style="--x:14%;--y:22%;--delay:-2s"></span>
+      <span class="particle" style="--x:44%;--y:10%;--delay:-5s"></span>
+      <span class="particle" style="--x:78%;--y:30%;--delay:-1s"></span>
+      <span class="particle" style="--x:91%;--y:72%;--delay:-8s"></span>
+      <span class="particle" style="--x:24%;--y:84%;--delay:-4s"></span>
+    </div>
     <div class="page-shell">
       <header class="site-header">
         <a class="wordmark" href="/" aria-label="ScamShield home">
-          <svg class="brand-icon" viewBox="0 0 32 36" fill="none" aria-hidden="true"><path d="M16 2 29 7v10c0 8-6 13-13 17C9 30 3 25 3 17V7L16 2Z" stroke="currentColor" stroke-width="2.5"/><path d="m10 17 4 4 8-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          ScamShield<span class="wordmark-dot" aria-hidden="true">.</span>
+          <span class="logo-ring" aria-hidden="true"></span>
+          <span>Scam<strong>Shield</strong></span>
         </a>
         <span class="privacy-pill"><span class="status-dot" aria-hidden="true"></span> Private checks</span>
       </header>
@@ -77,7 +84,7 @@
               </div>
               <p class="validation-summary" id="input-error" hidden></p>
               <div class="form-actions">
-                <button class="primary-button" type="submit" id="check-button" disabled>Check for warning signs <span aria-hidden="true">→</span></button>
+                <button class="primary-button" type="submit" id="check-button" disabled>Check for warning signs<span class="button-gloss" aria-hidden="true"></span><span class="button-arrow" aria-hidden="true">→</span></button>
                 <button class="clear-button" type="button" id="clear-button">Clear</button>
               </div>
             </form>
