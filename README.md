@@ -36,6 +36,19 @@ node tests/browser/verify.mjs
 
 The analyzer's callable interface and result fields are in [CONTRACTS.md](CONTRACTS.md).
 
+Vercel can serve the static output produced by `npm run build`. Import `dinuka0987/ScamShield` into your Vercel account using the production branch `main`. The committed `vercel.json` supplies these settings.
+
+| Vercel setting | Value |
+| --- | --- |
+| Framework preset | Other |
+| Root directory | Repository root |
+| Build command | `npm run build` |
+| Output directory | `dist` |
+| Install command | Empty |
+| Application environment variables | None required |
+
+The build publishes `index.html`, `styles/`, `src/analysis/`, and `src/web/`, including local web assets and their licence files. It excludes dotfiles and rejects symbolic links. The browser continues to process submitted content locally. A successful local build prepares the files for hosting. The live deployment is established when Vercel finishes publishing and supplies its URL.
+
 ## Using the checker
 
 Paste the original message or ad wording, a complete link, or both. Leave out personal and confidential details. Enter an expected domain only when you already know it independently. Click Check for warning signs to see the evidence, explanation, and next step. Clear removes the inputs and results.
@@ -58,8 +71,8 @@ The rules are English-language heuristics and can miss scams or flag legitimate 
 
 ## Verification
 
-- On 28 November 2026, `npm test` passed 44 tests on Node.js v24.22.3, including 29 core tests and 15 independent acceptance tests, with zero failures or skipped tests. The core cases include exact size boundaries, oversized fields, valid companion input, and whitespace-heavy messages.
-- With `npm start` running, `node tests/browser/verify.mjs` passed all 25 permanent browser checks on Chromium 156.0.8078.79. These exercised the real interface, shared limit hints, oversized input, accepted boundaries, valid companion fields, examples, Clear, keyboard actions, accessibility names, contrast, responsive layout, literal markup, network activity, storage, and reload.
+- On 28 November 2026, `npm test` passed 45 tests on Node.js v24.22.3, including 29 analysis tests, one static-build regression test, and 15 independent acceptance tests, with zero failures or skipped tests. The cases include exact size boundaries, oversized fields, valid companion input, whitespace-heavy messages, and safe repeatable static output.
+- After `npm run build`, the built site was served locally and `SCAMSHIELD_URL=http://127.0.0.1:4178/ node tests/browser/verify.mjs` passed all 26 permanent browser checks on Chromium 156.0.8078.79. These exercised the real interface, shared limit hints, oversized input, accepted boundaries, valid companion fields, examples, Clear, keyboard actions, accessibility names, contrast, desktop viewport layout, responsive layout, literal markup, network activity, storage, and reload.
 - Desktop and mobile screenshots were inspected. The page wrapped long evidence at widths of 320, 375, 768, and 1280 CSS pixels, plus a zoom-equivalent width of 640 CSS pixels.
 - Manual screen-reader speech, native browser zoom controls, physical devices, Firefox, and Safari remain untested. The [browser checklist](tests/browser/checklist.md) and [browser results](tests/browser/results.md) describe the coverage and remaining manual checks.
 - The development server serves application assets and rejects requests for repository metadata and server-side files.
