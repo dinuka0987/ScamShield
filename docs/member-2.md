@@ -1,5 +1,25 @@
 # Member 2 handoff
 
+## Latest follow-up: dark glass theme
+
+The user requested a modern dark glass UI after issue #5 was integrated.
+Fetched and normally merged main `db724a93498c1643ba594532e82d8bb66f26357c`
+before applying the new theme on `codex/frontend`. UI source:
+`668722b821fd2d156dd4b7e9ca35a83812f3a260`.
+
+The CSS now uses a deep navy palette, translucent frosted panels, subtle violet
+and teal background light, gradient typography and mint controls. Concern states,
+field errors, evidence, domain cards, focus rings and native form controls all
+use dark styling. Mobile inputs use 16px text. CSS includes a forced-colors
+fallback, but manual high-contrast-mode verification was not performed.
+
+Validation: `npm test` **44 passed**; with `npm start` running,
+`node tests/browser/verify.mjs` **25 passed** on Chromium 156.0.8078.79.
+Desktop and mobile screenshots were inspected. Latest evidence and source are
+recorded at the top of `tests/browser/results.md`. No analyzer, shared setup,
+README, dependency or contract changes. Member 1 reviews and integrates this
+visual follow-up; the earlier limit work below is already merged through PR #7.
+
 ## Contribution
 
 - `index.html`, `styles/main.css`, `src/web/app.js`: a responsive, accessible

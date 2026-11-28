@@ -1,5 +1,25 @@
 # Browser verification results
 
+## Dark glass theme — latest run
+
+The user-requested dark theme was verified on 2026-11-28 at UI source
+`668722b821fd2d156dd4b7e9ca35a83812f3a260`, based on integrated main
+`db724a93498c1643ba594532e82d8bb66f26357c`. On Node.js v24.22.3 and Chromium
+156.0.8078.79, `npm test` passed **44 tests** with zero failures or skipped
+tests; `npm start` followed by `node tests/browser/verify.mjs` passed all
+**25 browser checks**, including the existing readable-contrast, visible-focus,
+input-boundary, mobile-overflow, input-preservation and privacy checks.
+
+Desktop and mobile results were visually inspected. Actual screenshots and
+the browser trace were produced in `/tmp/scamshield-evidence-zzPAyM`.
+The theme uses local CSS gradients, translucent panels, backdrop blur, system
+fonts and dark native controls. No new remote assets, scripts or dependencies.
+Core source and behaviour are unchanged. The benchmark table below is the
+earlier core measurement, not a new browser-rendering measurement for this theme.
+Manual browser/device limitations at the end of this document still apply.
+
+## Input-limit baseline evidence
+
 On 2026-11-28, the issue #5 frontend follow-up completed **25 Chromium checks,
 all passed** against the actual local server and Member 1's bounded analyzer.
 Tested UI and verification source: `a0b278dc49d168b81261b4adde1df8649e54ad2e`,
