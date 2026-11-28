@@ -1,4 +1,4 @@
-import { analyze, INPUT_LIMITS } from '../analysis/analyze.js';
+import { analyze } from '../analysis/analyze.js';
 import { initializeInputModes } from './input-modes.js';
 
 const form = document.querySelector('#check-form');
@@ -18,14 +18,6 @@ const empty = document.querySelector('#empty-state');
 const announcements = document.querySelector('#announcements');
 const resultsTitle = document.querySelector('#results-title');
 
-const limitHints = {
-  text: document.querySelector('#message-limit'),
-  url: document.querySelector('#website-limit'),
-  expectedDomain: document.querySelector('#domain-limit'),
-};
-for (const [field, hint] of Object.entries(limitHints)) {
-  hint.textContent = `Up to ${INPUT_LIMITS[field].toLocaleString('en-US')} characters. Some symbols, including emoji, count as more than one character.`;
-}
 // Preserve pasted content: the core reports oversized fields without truncation
 // and can still analyze valid companion input. Do not set HTML maxlength here.
 

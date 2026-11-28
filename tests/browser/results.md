@@ -1,6 +1,27 @@
 # Browser verification results
 
-## PC layout — latest run
+## Compact checker copy — current run
+
+On 28 November 2026, the user requested removing repeated instructions and
+technical helper text from the checker. The text/URL/domain hint paragraphs,
+character-limit notes, extra introductory copy and lower principles text were
+removed. Image/email directions and routine recognition messages were shortened.
+Field labels, accessible error associations, conditional validation, exact
+result evidence, explanations and explicit OCR review/check remain available.
+
+`npm test` passed **91 tests** on Node.js v24.22.3. After `npm run build`,
+`SCAMSHIELD_URL=http://127.0.0.1:4184/ node tests/browser/verify.mjs` passed
+**37 checks** on Chromium 156.0.8078.79. Existing expectations were updated for
+the requested copy change. Input bounds, full-value preservation, conditional
+errors, keyboard access, contrast, mobile layout, real PNG/JPEG/WebP recognition,
+Cancel/Clear, network/storage monitoring and reload checks passed.
+
+Desktop and mobile captures in `/tmp/scamshield-evidence-mJRcIK` were inspected.
+These temporary artifacts may not persist. Earlier sections below record the
+previous interface and its baseline measurements; persistent size hints are no
+longer part of the current layout. The remaining manual coverage limits apply.
+
+## PC layout baseline
 
 The desktop layout follow-up was tested on 2026-11-28 at source
 `ad32ecaa5e4901d0740f01de76eafb165238551f`, based on main

@@ -244,28 +244,25 @@ try {
     assert.equal(result.level, 'strong');
     assert.equal(await evaluate("document.querySelector('#expected-domain').getAttribute('aria-invalid')"), 'true');
   });
-  await test('visible size hints use shared limits and controls preserve oversized input', async () => {
-    for (const [field, id, hintId] of [
-      ['text', 'message', 'message-limit'],
-      ['url', 'website', 'website-limit'],
-      ['expectedDomain', 'expected-domain', 'domain-limit'],
-    ]) {
-      const hint = await evaluate(`(() => {
-        const field = document.getElementById(${JSON.stringify(id)});
-        const hint = document.getElementById(${JSON.stringify(hintId)});
+  await test('compact form keeps accessible labels and errors without persistent technical hints or clipping', async () => {
+    const form = await evaluate(`(() => ({
+      hints: document.querySelectorAll('#message-hint, #website-hint, #domain-hint, .field-limit').length,
+      fields: ['message', 'website', 'expected-domain'].map(id => {
+        const field = document.getElementById(id);
         return {
-          text: hint.textContent,
-          visible: hint.getBoundingClientRect().height > 0,
-          described: field.getAttribute('aria-describedby').split(' ').some(id => document.getElementById(id)?.contains(hint)),
+          label: document.querySelector('label[for="' + id + '"]')?.textContent.trim(),
+          described: field.getAttribute('aria-describedby').split(' ').every(id => Boolean(document.getElementById(id))),
           clipped: field.hasAttribute('maxlength'),
         };
-      })()`);
-      assert.ok(hint.visible && hint.described);
-      assert.ok(hint.text.includes(INPUT_LIMITS[field].toLocaleString('en-US')));
-      assert.match(hint.text, /emoji.*more than one character/);
-      assert.equal(hint.clipped, false);
+      }),
+      text: document.querySelector('#check-form').textContent,
+    }))()`);
+    assert.equal(form.hints, 0);
+    assert.doesNotMatch(form.text, /Some symbols|UTF-16|We read the link as text|Use the original wording/);
+    for (const field of form.fields) {
+      assert.ok(field.label && field.described);
+      assert.equal(field.clipped, false);
     }
-    assert.match(await evaluate("document.querySelector('#domain-hint').textContent"), /complete HTTP\/HTTPS URL/);
   });
   await test('oversized text: native insertion preserves UTF-16 units and suppresses the verdict', async () => {
     const text = '😀'.repeat(INPUT_LIMITS.text / 2) + 'x';
@@ -418,7 +415,7 @@ try {
     }
     assert.ok(nodes.some(n => n.role?.value === 'status'));
   });
-  await test('field hints, placeholders, controls and all concern labels have readable contrast', async () => {
+  await test('labels, placeholders, controls and all concern labels have readable contrast', async () => {
     const contrast = () => evaluate(`(() => {
       const rgb = value => value.match(/[\\d.]+/g).slice(0, 3).map(Number);
       const luminance = values => values.map(v => {
@@ -436,7 +433,7 @@ try {
         }
         return 'rgb(255, 255, 255)';
       }
-      const selectors = ['label', '.field-hint', '.optional', '.privacy-note', '.primary-button', '.clear-button', '.limitations', '.concern', '.comparison'];
+      const selectors = ['label', '.optional', '.primary-button', '.clear-button', '.limitations', '.concern', '.comparison'];
       const checks = [];
       for (const element of document.querySelectorAll(selectors.join(','))) {
         checks.push({ label: element.className || element.tagName, ratio: ratio(getComputedStyle(element).color, background(element)), minimum: 4.5 });
@@ -492,7 +489,7 @@ try {
     assert.equal(result.level, 'strong');
     assert.ok(result.evidence.includes('alerts@bank.example.evil.example'));
     assert.ok(result.evidence.includes('agent@claims.example'));
-    assert.match(await evaluate("document.querySelector('#email-panel').textContent"), /does not authenticate the sender/);
+    assert.match(result.result, /pasted headers are not authenticated/);
     assert.equal(result.links, 0);
     await screenshot('email-result.png');
     await evaluate("document.querySelector('#clear-button').click()");

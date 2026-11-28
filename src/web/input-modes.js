@@ -57,9 +57,9 @@ export function initializeInputModes({ fields, resetOutput }) {
     form.dataset.inputMode = mode;
     for (const button of modes) button.setAttribute('aria-pressed', String(button.dataset.inputMode === mode));
     label.textContent = mode === 'image' ? 'Extracted text — review and edit' : mode === 'email' ? 'Paste email headers and message' : 'Paste message or ad';
-    fields.text.placeholder = mode === 'image' ? 'Extracted text will appear here. Review and correct it before checking.'
+    fields.text.placeholder = mode === 'image' ? 'Review the extracted text…'
       : mode === 'email' ? 'From: …\nReply-To: …\nSubject: …\n\nPaste the plain-text email message…'
-        : 'Paste the words that made you pause…';
+        : 'Paste your message…';
     if (mode !== 'image') status.textContent = '';
   }
   for (const button of modes) button.addEventListener('click', () => setMode(button.dataset.inputMode));
@@ -72,15 +72,15 @@ export function initializeInputModes({ fields, resetOutput }) {
     resetOutput();
     if (!file) return;
     const token = revision;
-    status.textContent = 'Reading the selected image locally…';
+    status.textContent = 'Loading image…';
     try {
-      const dimensions = await validateImage(file);
+      await validateImage(file);
       if (token !== revision) return;
       selectedFile = file;
       previewUrl = URL.createObjectURL(file);
       preview.src = previewUrl;
       preview.hidden = false;
-      status.textContent = `Image ready (${dimensions.width} × ${dimensions.height}). Choose Extract text. The current text will be replaced after recognition.`;
+      status.textContent = 'Image ready. Choose Extract text.';
       extract.disabled = false;
     } catch (failure) {
       if (token !== revision) return;
@@ -100,7 +100,7 @@ export function initializeInputModes({ fields, resetOutput }) {
     fields.text.value = '';
     error.textContent = '';
     error.hidden = true;
-    status.textContent = 'Preparing local text recognition…';
+    status.textContent = 'Reading text…';
     progress.value = 0;
     busy(true);
     let lastAnnouncement = '';
@@ -126,10 +126,10 @@ export function initializeInputModes({ fields, resetOutput }) {
         status.textContent = '';
       } else {
         status.textContent = result.text.length > INPUT_LIMITS.text
-          ? `Text extracted in full. Shorten it to ${INPUT_LIMITS.text.toLocaleString('en-US')} characters before checking, or check a valid companion link.`
+          ? `Text is too long. Shorten it to ${INPUT_LIMITS.text.toLocaleString('en-US')} characters before checking.`
           : result.confidence < 50
-            ? 'Text recognition was uncertain. Correct the extracted text before checking; warnings may have been missed.'
-            : 'Text extracted locally. Review and correct it, then choose Check for warning signs.';
+            ? 'Some words may be incorrect. Review the text before checking.'
+            : 'Text ready. Review it, then check.';
         fields.text.focus();
       }
     } catch (failure) {
@@ -143,7 +143,7 @@ export function initializeInputModes({ fields, resetOutput }) {
   });
   cancel.addEventListener('click', () => {
     stop();
-    status.textContent = 'Text recognition canceled. No extracted result was applied.';
+    status.textContent = 'Text extraction canceled.';
     extract.focus();
   });
   document.querySelector('#email-example').addEventListener('click', () => {
