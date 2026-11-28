@@ -18,26 +18,22 @@
           <svg class="brand-icon" viewBox="0 0 32 36" fill="none" aria-hidden="true"><path d="M16 2 29 7v10c0 8-6 13-13 17C9 30 3 25 3 17V7L16 2Z" stroke="currentColor" stroke-width="2.5"/><path d="m10 17 4 4 8-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           ScamShield<span class="wordmark-dot" aria-hidden="true">.</span>
         </a>
-        <span class="privacy-pill"><span class="status-dot" aria-hidden="true"></span> Local checks. No uploads.</span>
+        <span class="privacy-pill"><span class="status-dot" aria-hidden="true"></span> Private checks</span>
       </header>
 
       <main id="main">
         <section class="intro" aria-labelledby="page-title">
           <div>
-            <p class="eyebrow">A little pause. A safer next step.</p>
             <h1 id="page-title">Pause before <br>you <span>trust.</span></h1>
           </div>
           <div class="intro-copy">
-            <p>Messages, links, ads, and emails can look convincing. Take a second look before you click, share, or pay.</p>
-            <p class="intro-note">Spot warning signs. Understand why. Decide what to do next.</p>
+            <p>Check suspicious messages, links, images and emails.</p>
           </div>
         </section>
 
         <div class="workspace">
           <section class="checker-panel" id="checker" aria-labelledby="checker-title">
             <div class="section-heading"><span class="step" aria-hidden="true">01</span><h2 id="checker-title">What would you like to check?</h2></div>
-            <p class="section-description">Paste text or a link, or extract text from an image.</p>
-
             <div class="input-modes" role="group" aria-label="Input type">
               <button type="button" data-input-mode="text" aria-pressed="true">Text / ad</button>
               <button type="button" data-input-mode="image" aria-pressed="false">Image / screenshot</button>
@@ -46,40 +42,36 @@
             <noscript><p class="notice">JavaScript is needed to run the local checker. Enable it and reload; nothing will be uploaded.</p></noscript>
             <form id="check-form" novalidate>
               <section class="image-panel" id="image-panel" aria-labelledby="image-title" hidden>
-                <h3 id="image-title">Read text from an image</h3>
-                <p id="image-hint">PNG, JPEG or WebP, up to 8 MB and 12 megapixels. English OCR runs locally. Recognition replaces the text below; review it before checking. The image itself is not authenticated.</p>
+                <h3 id="image-title">Image text</h3>
+                <p id="image-hint">English text · PNG, JPG or WebP · Max 8 MB</p>
                 <label for="image-file">Choose image or screenshot</label>
                 <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="image-hint image-error">
                 <img id="image-preview" alt="Selected image preview" hidden>
                 <div class="ocr-actions">
                   <button type="button" id="extract-button" disabled>Extract text</button>
-                  <button type="button" id="cancel-ocr" hidden>Cancel OCR</button>
+                  <button type="button" id="cancel-ocr" hidden>Cancel</button>
                 </div>
                 <progress id="ocr-progress" max="100" value="0" aria-label="Text recognition progress" hidden></progress>
                 <p id="image-status" role="status" aria-live="polite" aria-atomic="true"></p>
                 <p class="field-error" id="image-error" role="alert" hidden></p>
               </section>
               <div class="email-panel" id="email-panel" hidden>
-                <p>Paste the From:, Reply-To: and Subject: lines plus the plain-text email message. This checks the pasted text, not your inbox or attachments, and does not authenticate the sender. Remove personal details first.</p>
-                <button type="button" id="email-example">Load fictional email</button>
+                <button type="button" id="email-example">Try an email example</button>
               </div>
               <div class="field">
                 <label for="message">Paste message or ad</label>
-                <textarea id="message" rows="5" placeholder="Paste the words that made you pause…" aria-describedby="message-hint message-error" autocomplete="off" spellcheck="false"></textarea>
-                <p class="field-hint" id="message-hint">Use the original wording. Leave out personal or confidential details. <span class="field-limit" id="message-limit"></span></p>
+                <textarea id="message" rows="5" placeholder="Paste your message…" aria-describedby="message-error" autocomplete="off" spellcheck="false"></textarea>
                 <p class="field-error" id="message-error" hidden></p>
               </div>
               <div class="link-fields">
                 <div class="field">
                   <label for="website">Website link</label>
-                  <input id="website" type="text" inputmode="url" placeholder="https://…" aria-describedby="website-hint website-error" autocomplete="off" autocapitalize="none" spellcheck="false">
-                  <p class="field-hint" id="website-hint">We read the link as text. We never open or fetch it. <span class="field-limit" id="website-limit"></span></p>
+                  <input id="website" type="text" inputmode="url" placeholder="https://…" aria-describedby="website-error" autocomplete="off" autocapitalize="none" spellcheck="false">
                   <p class="field-error" id="website-error" hidden></p>
                 </div>
                 <div class="field">
                   <label for="expected-domain">Expected official domain <span class="optional">Optional</span></label>
-                  <input id="expected-domain" type="text" inputmode="url" placeholder="e.g. bank.example" aria-describedby="domain-hint domain-error" autocomplete="off" autocapitalize="none" spellcheck="false">
-                  <p class="field-hint" id="domain-hint">A domain or complete HTTP/HTTPS URL you already know. A match alone does not prove it is official. <span class="field-limit" id="domain-limit"></span></p>
+                  <input id="expected-domain" type="text" inputmode="url" placeholder="e.g. bank.example" aria-describedby="domain-error" autocomplete="off" autocapitalize="none" spellcheck="false">
                   <p class="field-error" id="domain-error" hidden></p>
                 </div>
               </div>
@@ -88,11 +80,10 @@
                 <button class="primary-button" type="submit" id="check-button" disabled>Check for warning signs <span aria-hidden="true">→</span></button>
                 <button class="clear-button" type="button" id="clear-button">Clear</button>
               </div>
-              <p class="privacy-note"><svg viewBox="0 0 16 18" fill="none" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5 8V5a3 3 0 0 1 6 0v3" stroke="currentColor" stroke-width="1.5"/></svg>Your input stays in this page. No saved history.</p>
             </form>
 
             <div class="examples" role="group" aria-labelledby="examples-label">
-              <p id="examples-label">Try a fictional example</p>
+              <p id="examples-label">Try an example</p>
               <div class="example-buttons">
                 <button type="button" data-example="message">Message <span aria-hidden="true">→</span></button>
                 <button type="button" data-example="website">Website <span aria-hidden="true">→</span></button>
@@ -108,27 +99,19 @@
               <div class="empty-illustration" aria-hidden="true">
                 <svg viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="56" stroke="currentColor" stroke-dasharray="3 6"/><path d="m60 25 27 10v22c0 17-12 29-27 37-15-8-27-20-27-37V35l27-10Z" stroke="currentColor" stroke-width="2"/><path d="M60 45v17m0 10v1" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
               </div>
-              <p class="empty-title">A second look,<br>before your next move.</p>
-              <p>Your check will explain the warning signs and suggest a safe next step.</p>
-              <div class="empty-steps" aria-hidden="true"><span>Spot</span><span>Understand</span><span>Act carefully</span></div>
+              <p class="empty-title">Your results appear here.</p>
             </div>
             <div id="result-content" hidden></div>
             <div class="limitations">
-              <p><strong>A guide, not a guarantee.</strong> These English-language checks can miss scams or flag legitimate content. Verify independently.</p>
-              <p>The website itself has not been verified.</p>
+              <p>A guide, not a guarantee. Verify independently.</p>
             </div>
           </section>
         </div>
         <p id="announcements" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
 
-        <section class="principles" aria-label="How ScamShield helps">
-          <div><span aria-hidden="true">01 /</span><p><strong>Look at the evidence.</strong> Specific words and actual hostnames, with an explanation you can understand.</p></div>
-          <div><span aria-hidden="true">02 /</span><p><strong>Keep your privacy.</strong> No accounts, cloud AI, external lookups, or stored submissions.</p></div>
-          <div><span aria-hidden="true">03 /</span><p><strong>Choose a safer next step.</strong> Verify through a channel you trust before sharing or paying.</p></div>
-        </section>
       </main>
 
-      <footer class="site-footer"><span>ScamShield <span aria-hidden="true">/</span> A moment of caution matters.</span><span>Built for safer everyday decisions.</span></footer>
+      <footer class="site-footer"><span>ScamShield</span></footer>
     </div>
   </body>
 </html>

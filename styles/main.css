@@ -80,6 +80,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 .input-modes button[aria-pressed="true"] { background: #21483f; border-color: #558c7c; color: #beffe7; font-weight: 650; }
 .input-modes button:hover { background: #23374b; }
 .image-panel, .email-panel { padding: 15px; margin-bottom: 20px; border: 1px solid #47627a; border-radius: 12px; background: #14273a; }
+.email-panel { padding: 0; border: 0; background: transparent; }
 .image-panel h3 { font-size: 14px; margin: 0 0 8px; }
 .image-panel > p, .email-panel > p { font-size: 12px; line-height: 1.7; margin: 0 0 12px; color: #c4d1e4; }
 .image-panel > .field-error { color: var(--error); margin: 10px 0 0; }
