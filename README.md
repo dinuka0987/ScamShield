@@ -6,6 +6,8 @@ ScamShield helps people assess suspicious messages, links, and ads before clicki
 
 - Requests for an OTP, PIN, password, or card security code are strong warning signs. The analyzer distinguishes common protective reminders from requests in separate clauses.
 - Urgency is informational on its own. Payment requests with immediate pressure, and guaranteed returns with an upfront fee, raise strong warnings.
+- Extreme 90–100% discount claims, standalone prize claims, guaranteed/risk-free investment promises, and explicit messaging-service payment/restricted-contact instructions warrant review. An affirmative prize claim with a claim fee raises a strong warning. These rules do not establish whether an offer is genuine.
+- A leading plain-text email header block can be checked for a From domain outside an expected domain and an unrelated Reply-To domain. These are review findings from unverified pasted text. Supported single-line header formats are documented in [CONTRACTS.md](CONTRACTS.md).
 - The analyzer extracts HTTP and HTTPS links, shows parsed hostnames, and recommends review for IP hosts or hostnames outside the expected domain and its subdomains.
 - The strongest finding sets the level. A low result means the checker found no obvious warning signs. Verify the sender, link, or offer independently.
 
@@ -24,7 +26,7 @@ Run the core performance measurements with `node scripts/benchmark.js`. This use
 
 The development server serves the website at `http://127.0.0.1:3000/`. Open that address in a browser on the same machine. No dependency installation or build step is required. `PORT=4173 npm start` selects a different port.
 
-For a managed cloud HTTP preview, configure port 3000 in the environment's HTTP Previews and run `SCAMSHIELD_HOST=0.0.0.0 npm start`. Open the preview URL provided by the platform. The regular `npm start` command binds to `127.0.0.1`.
+The local server serves gzip model assets only under `src/web/` as `application/gzip`, preserving their compressed bytes without a `Content-Encoding` header. Browser OCR integration is tracked in [issue #12](https://github.com/dinuka0987/ScamShield/issues/12).
 
 For browser verification, keep `npm start` running in one terminal, then run this in another terminal with Chromium installed.
 
@@ -71,7 +73,7 @@ The rules are English-language heuristics and can miss scams or flag legitimate 
 
 ## Verification
 
-- On 28 November 2026, `npm test` passed 45 tests on Node.js v24.22.3, including 29 analysis tests, one static-build regression test, and 15 independent acceptance tests, with zero failures or skipped tests. The cases include exact size boundaries, oversized fields, valid companion input, whitespace-heavy messages, and safe repeatable static output.
+- On 28 November 2026, `npm test` passed 91 tests on Node.js v24.22.3 with zero failures or skipped tests. The cases include the advertisement/email rules, protective wording, supported and unsupported email metadata, exact size boundaries, oversized fields, valid companion input, static builds, and gzip response bytes, MIME, path and method restrictions.
 - After `npm run build`, the built site was served locally and `SCAMSHIELD_URL=http://127.0.0.1:4178/ node tests/browser/verify.mjs` passed all 26 permanent browser checks on Chromium 156.0.8078.79. These exercised the real interface, shared limit hints, oversized input, accepted boundaries, valid companion fields, examples, Clear, keyboard actions, accessibility names, contrast, desktop viewport layout, responsive layout, literal markup, network activity, storage, and reload.
 - Desktop and mobile screenshots were inspected. The page wrapped long evidence at widths of 320, 375, 768, and 1280 CSS pixels, plus a zoom-equivalent width of 640 CSS pixels.
 - Manual screen-reader speech, native browser zoom controls, physical devices, Firefox, and Safari remain untested. The [browser checklist](tests/browser/checklist.md) and [browser results](tests/browser/results.md) describe the coverage and remaining manual checks.
@@ -81,12 +83,12 @@ The following core measurements used Node.js v24.22.3 on Linux x64 with an AMD E
 
 | Fictional input | Length | Median ms | 95th percentile ms |
 | --- | --- | --- | --- |
-| Typical credential request | 56 | 0.020 | 0.121 |
-| Ordinary message at the limit | 20,000 | 2.523 | 9.436 |
-| Repeated links at the limit | 20,000 | 4.718 | 7.580 |
-| Repeated credential requests at the limit | 20,000 | 5.126 | 5.550 |
-| Whitespace-padded message at the limit | 20,000 | 0.315 | 0.348 |
-| Oversized message | 1,000,000 | 0.006 | 0.006 |
+| Typical credential request | 56 | 0.034 | 0.151 |
+| Ordinary message at the limit | 20,000 | 6.022 | 9.878 |
+| Repeated links at the limit | 20,000 | 12.264 | 16.054 |
+| Repeated credential requests at the limit | 20,000 | 11.212 | 17.915 |
+| Whitespace-padded message at the limit | 20,000 | 3.180 | 3.446 |
+| Oversized message | 1,000,000 | 0.011 | 0.013 |
 
 These measurements cover the synchronous analyzer on the recorded cloud machine. Browser rendering and other devices require their own measurements.
 
