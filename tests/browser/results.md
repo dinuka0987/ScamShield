@@ -1,6 +1,31 @@
 # Browser verification results
 
-## Dark glass theme — latest run
+## PC layout — latest run
+
+The desktop layout follow-up was tested on 2026-11-28 at source
+`ad32ecaa5e4901d0740f01de76eafb165238551f`, based on main
+`bc601c6961dbaf8feda20c1181bf946349b00b6e`. `npm test` passed **44 tests**;
+the real Chromium harness passed **26 checks**, including one new desktop
+regression scenario across five viewport sizes. Runtime: Node.js v24.22.3 and
+Chromium 156.0.8078.79 on Linux.
+
+At **1280×720, 1366×768, 1440×900, 1890×908 and 1920×1080** CSS pixels,
+the input/results panels sit side by side, the URL/domain controls share a
+row, and every primary input plus Check/Clear is inside the initial viewport
+for the fictional message flow. The page uses at least 82% of screen width
+and has no horizontal overflow in these checks. Long findings, validation,
+resized textareas and text zoom can still grow the page naturally; content
+is never cropped to force a fixed-height screen.
+
+The existing mobile, keyboard, contrast, size-boundary, input-preservation,
+network, storage, console and reload checks also passed. Native-viewport
+captures `pc-1366x768.png` and `pc-1920x1080.png` in
+`/tmp/scamshield-evidence-oYkLrh` were inspected. Unlike full-page captures,
+these show exactly what fits on a laptop/monitor screen, without image resizing
+or editing. Mobile capture is in the same run. Remaining manual checks below
+are unchanged.
+
+## Dark glass theme baseline
 
 The user-requested dark theme was verified on 2026-11-28 at UI source
 `668722b821fd2d156dd4b7e9ca35a83812f3a260`, based on integrated main

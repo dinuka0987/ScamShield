@@ -1,6 +1,23 @@
 # Member 2 handoff
 
-## Latest follow-up: dark glass theme
+## Latest follow-up: PC layout
+
+The user reported that the dark theme still placed too much content below
+the fold on a PC screen. Based on current main
+`bc601c6961dbaf8feda20c1181bf946349b00b6e`, desktop screens now use a wider
+workspace, shorter header/intro, compact form spacing and a side-by-side
+URL/domain row. Below the desktop breakpoint, fields remain stacked.
+No text or hints are hidden to save space, and long results grow the page.
+
+Tested source: `ad32ecaa5e4901d0740f01de76eafb165238551f`.
+`npm test`: **44 passed**. `node tests/browser/verify.mjs`: **26 passed**.
+The new PC regression check verifies primary controls above the fold at five
+sizes from 1280×720 to 1920×1080, including the reported 1890×908 screen.
+Native laptop and desktop screenshots were inspected and supplied to the user.
+Member 1 should review/integrate the PR and update the shared README browser
+count to 26 when integrated. No shared/core files or dependencies changed.
+
+## Dark glass theme baseline
 
 The user requested a modern dark glass UI after issue #5 was integrated.
 Fetched and normally merged main `db724a93498c1643ba594532e82d8bb66f26357c`
