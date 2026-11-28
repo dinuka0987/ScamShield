@@ -1,0 +1,445 @@
+{
+  "description": "Team-authored fictional functional experiments for ScamShield. Expected outputs describe the documented warning rules. The examples use reserved domains and documentation IP ranges.",
+  "sources": [
+    {
+      "title": "ScamShield shared contract",
+      "url": "https://github.com/dinuka0987/ScamShield/blob/main/CONTRACTS.md",
+      "role": "Functional behavior and output contract"
+    },
+    {
+      "title": "CBSL PDF supplied in the project brief",
+      "url": "https://www.cbsl.gov.lk/sites/default/files/cbslweb_documents/press/pr/press_20221212_e_scams_e.pdf",
+      "role": "Background reading supplied by the user. The fixtures are synthetic."
+    },
+    {
+      "title": "Sri Lanka CERT July 2024 English newsletter supplied in the project brief",
+      "url": "https://www.cert.gov.lk/wp-content/uploads/cyber_gaurdian/issue10/July-News-Letter-2024-English.pdf",
+      "role": "Background reading supplied by the user. The fixtures are synthetic."
+    }
+  ],
+  "cases": [
+    {
+      "id": "M01",
+      "category": "message",
+      "name": "Direct OTP request",
+      "input": {
+        "text": "Please send your OTP now."
+      },
+      "expected": {
+        "level": "strong",
+        "issueFields": [],
+        "kinds": [
+          "credential",
+          "urgency"
+        ],
+        "urls": []
+      }
+    },
+    {
+      "id": "M02",
+      "category": "message",
+      "name": "Protective OTP reminder",
+      "input": {
+        "text": "Never share your OTP."
+      },
+      "expected": {
+        "level": "low",
+        "issueFields": [],
+        "kinds": [],
+        "urls": []
+      }
+    },
+    {
+      "id": "M03",
+      "category": "message",
+      "name": "Protective reminder followed by a credential request",
+      "input": {
+        "text": "Never share your OTP. Send your password to our agent."
+      },
+      "expected": {
+        "level": "strong",
+        "issueFields": [],
+        "kinds": [
+          "credential"
+        ],
+        "urls": []
+      }
+    },
+    {
+      "id": "M04",
+      "category": "message",
+      "name": "Ordinary notification",
+      "input": {
+        "text": "Your library book is ready for collection at the campus desk."
+      },
+      "expected": {
+        "level": "low",
+        "issueFields": [],
+        "kinds": [],
+        "urls": []
+      }
+    },
+    {
+      "id": "M05",
+      "category": "message",
+      "name": "Urgency without a payment or credential request",
+      "input": {
+        "text": "Please respond immediately. This is urgent."
+      },
+      "expected": {
+        "level": "low",
+        "issueFields": [],
+        "kinds": [
+          "urgency"
+        ],
+        "urls": []
+      }
+    },
+    {
+      "id": "M06",
+      "category": "message",
+      "name": "Protective payment reminder",
+      "input": {
+        "text": "Do not pay the fee immediately."
+      },
+      "expected": {
+        "level": "low",
+        "issueFields": [],
+        "kinds": [],
+        "urls": []
+      }
+    },
+    {
+      "id": "U01",
+      "category": "url",
+      "name": "Deceptive suffix",
+      "input": {
+        "url": "https://bank.example.evil.example/login",
+        "expectedDomain": "bank.example"
+      },
+      "expected": {
+        "level": "review",
+        "issueFields": [],
+        "kinds": [
+          "url"
+        ],
+        "urls": [
+          {
+            "hostname": "bank.example.evil.example",
+            "expectedDomainMatch": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "U02",
+      "category": "url",
+      "name": "Exact expected hostname",
+      "input": {
+        "url": "https://bank.example/login",
+        "expectedDomain": "bank.example"
+      },
+      "expected": {
+        "level": "low",
+        "issueFields": [],
+        "kinds": [],
+        "urls": [
+          {
+            "hostname": "bank.example",
+            "expectedDomainMatch": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "U03",
+      "category": "url",
+      "name": "Legitimate subdomain boundary",
+      "input": {
+        "url": "https://help.bank.example/login",
+        "expectedDomain": "bank.example"
+      },
+      "expected": {
+        "level": "low",
+        "issueFields": [],
+        "kinds": [],
+        "urls": [
+          {
+            "hostname": "help.bank.example",
+            "expectedDomainMatch": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "U04",
+      "category": "url",
+      "name": "IPv4 address",
+      "input": {
+        "url": "http://192.0.2.10/claim"
+      },
+      "expected": {
+        "level": "review",
+        "issueFields": [],
+        "kinds": [
+          "url"
+        ],
+        "urls": [
+          {
+            "hostname": "192.0.2.10",
+            "expectedDomainMatch": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "U05",
+      "category": "url",
+      "name": "IPv6 address",
+      "input": {
+        "url": "https://[2001:db8::1]/claim"
+      },
+      "expected": {
+        "level": "review",
+        "issueFields": [],
+        "kinds": [
+          "url"
+        ],
+        "urls": [
+          {
+            "hostname": "[2001:db8::1]",
+            "expectedDomainMatch": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "U06",
+      "category": "validation",
+      "name": "URL without its scheme",
+      "input": {
+        "url": "bank.example/login"
+      },
+      "expected": {
+        "level": "low",
+        "issueFields": [
+          "url",
+          "input"
+        ],
+        "kinds": [],
+        "urls": []
+      }
+    },
+    {
+      "id": "U07",
+      "category": "validation",
+      "name": "Malformed URL",
+      "input": {
+        "url": "https://"
+      },
+      "expected": {
+        "level": "low",
+        "issueFields": [
+          "url",
+          "input"
+        ],
+        "kinds": [],
+        "urls": []
+      }
+    },
+    {
+      "id": "U08",
+      "category": "validation",
+      "name": "Unsupported URL scheme",
+      "input": {
+        "url": "ftp://bank.example"
+      },
+      "expected": {
+        "level": "low",
+        "issueFields": [
+          "url",
+          "input"
+        ],
+        "kinds": [],
+        "urls": []
+      }
+    },
+    {
+      "id": "U09",
+      "category": "url",
+      "name": "Link extracted from a message",
+      "input": {
+        "text": "See https://bank.example.evil.example/login.",
+        "expectedDomain": "bank.example"
+      },
+      "expected": {
+        "level": "review",
+        "issueFields": [],
+        "kinds": [
+          "url"
+        ],
+        "urls": [
+          {
+            "hostname": "bank.example.evil.example",
+            "expectedDomainMatch": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "U10",
+      "category": "url",
+      "name": "Actual hostname after URL user-info",
+      "input": {
+        "url": "https://bank.example@support.example/login",
+        "expectedDomain": "bank.example"
+      },
+      "expected": {
+        "level": "review",
+        "issueFields": [],
+        "kinds": [
+          "url"
+        ],
+        "urls": [
+          {
+            "hostname": "support.example",
+            "expectedDomainMatch": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "A01",
+      "category": "advertisement",
+      "name": "Guaranteed return and an upfront fee",
+      "input": {
+        "text": "Guaranteed 40% return. Pay an upfront registration fee today."
+      },
+      "expected": {
+        "level": "strong",
+        "issueFields": [],
+        "kinds": [
+          "offer"
+        ],
+        "urls": []
+      }
+    },
+    {
+      "id": "A02",
+      "category": "advertisement",
+      "name": "Payment with immediate pressure",
+      "input": {
+        "text": "Pay the fee immediately to claim the prize."
+      },
+      "expected": {
+        "level": "strong",
+        "issueFields": [],
+        "kinds": [
+          "offer",
+          "urgency"
+        ],
+        "urls": []
+      }
+    },
+    {
+      "id": "A03",
+      "category": "advertisement",
+      "name": "Ordinary campus advertisement",
+      "input": {
+        "text": "Campus book fair this Saturday. Textbooks available for collection at the library."
+      },
+      "expected": {
+        "level": "low",
+        "issueFields": [],
+        "kinds": [],
+        "urls": []
+      }
+    },
+    {
+      "id": "A04",
+      "category": "advertisement",
+      "name": "Ordinary investment information",
+      "input": {
+        "text": "Investment returns vary. Read the terms carefully before deciding."
+      },
+      "expected": {
+        "level": "low",
+        "issueFields": [],
+        "kinds": [],
+        "urls": []
+      }
+    },
+    {
+      "id": "C01",
+      "category": "combined",
+      "name": "Invalid URL with a valid credential warning",
+      "input": {
+        "text": "Please send your OTP now.",
+        "url": "not a valid website link"
+      },
+      "expected": {
+        "level": "strong",
+        "issueFields": [
+          "url"
+        ],
+        "kinds": [
+          "credential",
+          "urgency"
+        ],
+        "urls": []
+      }
+    },
+    {
+      "id": "C02",
+      "category": "validation",
+      "name": "All fields empty",
+      "input": {},
+      "expected": {
+        "level": "low",
+        "issueFields": [
+          "input"
+        ],
+        "kinds": [],
+        "urls": []
+      }
+    },
+    {
+      "id": "C03",
+      "category": "combined",
+      "name": "Invalid expected domain with valid text",
+      "input": {
+        "text": "Send your OTP.",
+        "expectedDomain": "*.bank.example"
+      },
+      "expected": {
+        "level": "strong",
+        "issueFields": [
+          "expectedDomain"
+        ],
+        "kinds": [
+          "credential"
+        ],
+        "urls": []
+      }
+    },
+    {
+      "id": "C04",
+      "category": "url",
+      "name": "Repeated links are deduplicated",
+      "input": {
+        "text": "Read https://bank.example/ and https://bank.example/."
+      },
+      "expected": {
+        "level": "low",
+        "issueFields": [],
+        "kinds": [],
+        "urls": [
+          {
+            "hostname": "bank.example",
+            "expectedDomainMatch": null
+          }
+        ]
+      }
+    }
+  ]
+}
