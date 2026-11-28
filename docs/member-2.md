@@ -1,5 +1,17 @@
 # Member 2 handoff
 
+## Current homepage-first flow
+
+The user requested `/` to open home first. The CTA now opens `/fraud-checker`,
+and the checker logo returns home. Source HTML files remain in their existing
+locations; the development server maps the routes and the build publishes home
+to `dist/index.html` and checker to `dist/fraud-checker/index.html`.
+The existing standalone homepage path remains available. Member 1's compact
+checker copy cleanup is preserved. Validation: 91 automated tests, 38 full
+browser checks on both Node/static servers, and seven homepage checks passed.
+The new navigation test runs before the existing OCR/privacy suite. After
+integration, restart a running Node server so it loads the new route mapping.
+
 ## Latest follow-up: PC layout
 
 The user reported that the dark theme still placed too much content below
