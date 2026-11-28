@@ -1,6 +1,54 @@
 # Browser verification results
 
-## Homepage-matched checker theme — current run
+## Optional Gemini integration — current run
+
+The user authorized branch `codex/gemini-integration` from main `0163b65`
+and selected a Vercel serverless backend. The synchronous local V1 analyzer
+and its existing behavior are unchanged. AI analysis is a separate explicit
+consent action, with text/email/URL inputs, optional normalized images and
+English/Sinhala/Tamil explanation choices. Endpoint configuration is public;
+the actual Google key remains in the server environment.
+
+Validation on Node.js v24.22.3 / Chromium 156.0.8078.79:
+
+- `npm test`: **106 passed, 0 failed, 0 skipped**. Fourteen new backend
+  scenarios cover the real HTTP handler with a simulated upstream: consent,
+  origins/method/JSON/body/image limits, exact evidence, language instructions,
+  malformed/refused output, missing configuration, quota/timeouts, rate and
+  concurrency bounds, disconnect cancellation, fixed provider destination and
+  server-only key transport. Build/server regressions also check endpoint
+  configuration and exclusion of backend/secrets from public files.
+- `npm run build` and `npm run build:pages`: passed. The Pages build refuses
+  an unusable same-origin API setting and preserves an explicit HTTPS backend
+  URL. All ten pinned OCR asset/license hashes matched generated copies.
+- Existing local-only real OCR/browser suite plus the new consent/disabled
+  endpoint check: **39 passed** on the Node server and **39 passed** on
+  generated `/ScamShield/` output. No content was transmitted for those local
+  flows, including merely opening the optional AI panel.
+- Separate full UI → HTTP bridge → simulated Google → UI flow: **12 passed**.
+  It exercises consent gating, independent local/AI results, Sinhala/Tamil
+  rendering, pasted email, real PNG-to-JPEG normalization without local OCR,
+  text-only image mode, quota/errors, oversized input, cancel/edit/mode/Clear
+  races, literal HTML evidence, responsive layout, keyboard focus, private key
+  exclusion, storage and reload behavior. The production app has no simulated
+  response switch or fabricated fallback verdict.
+
+Local-only Node artifacts: `/tmp/scamshield-evidence-EAxJe3`.
+Local-only Pages artifacts: `/tmp/scamshield-evidence-kdDE5f`.
+AI fixture artifacts: `/tmp/scamshield-gemini-evidence-EDnfCw`, including a
+`results.json` explicitly labeling Google replies as simulated.
+Desktop/mobile captures were inspected. UI privacy copy and setup instructions
+now distinguish local analysis from consented Google processing.
+
+**Not run:** a real credentialed Gemini call or Vercel-hosted end-to-end test.
+No Gemini key/model/backend URL was available; the user is configuring them.
+Model quality, multilingual/image accuracy, current free-tier eligibility and
+provider data-use terms were not verified. Manual screen-reader speech,
+physical devices, native zoom, Firefox and Safari remain untested. No source
+merge or production deployment was performed for this feature branch.
+Configuration and remaining live-test steps: `docs/gemini.md`.
+
+## Homepage-matched checker theme baseline
 
 On 28 November 2026, the user requested only visual changes to make the
 checker match the homepage: font treatment, colors, animation and buttons.

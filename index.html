@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Take a second look at suspicious messages, links, and ads. Local checks, clear explanations, and a safer next step.">
     <meta name="color-scheme" content="dark">
+    <!-- Public backend URL only. Build sets SCAMSHIELD_GEMINI_ENDPOINT; never put an API key here. -->
+    <meta name="scamshield-gemini-endpoint" content="">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="/styles/main.css">
     <title>ScamShield — Pause before you trust</title>
@@ -25,7 +27,7 @@
           <span class="logo-ring" aria-hidden="true"></span>
           <span>Scam<strong>Shield</strong></span>
         </a>
-        <span class="privacy-pill"><span class="status-dot" aria-hidden="true"></span> Private checks</span>
+        <span class="privacy-pill"><span class="status-dot" aria-hidden="true"></span> Local checks</span>
       </header>
 
       <main id="main">
@@ -98,6 +100,20 @@
               </div>
             </div>
 
+            <details class="ai-panel" id="gemini-panel">
+              <summary>Optional Gemini analysis <span>AI</span></summary>
+              <p id="gemini-availability">Get an additional AI opinion on text, email or an image. Local checking stays available.</p>
+              <form id="gemini-form">
+                <label for="gemini-language">Explanation language</label>
+                <select id="gemini-language"><option value="en">English</option><option value="si">සිංහල — Sinhala</option><option value="ta">தமிழ் — Tamil</option></select>
+                <label class="ai-checkbox" id="gemini-image-option" hidden><input id="gemini-include-image" type="checkbox" checked> Include the selected image, resized for AI analysis</label>
+                <label class="ai-checkbox"><input id="gemini-consent" type="checkbox" aria-describedby="gemini-disclosure"> Send this content to Gemini for this check</label>
+                <p id="gemini-disclosure">The current text, links and any included image go through our AI server to Google. Remove personal details first. Google's API data-use terms apply. AI can make mistakes.</p>
+                <div class="ai-actions"><button id="gemini-button" class="primary-button" type="submit">Analyze with Gemini<span class="button-arrow" aria-hidden="true">→</span></button><button id="gemini-cancel" class="clear-button" type="button" hidden>Cancel AI</button></div>
+                <p id="gemini-status" role="status" aria-live="polite" aria-atomic="true"></p>
+              </form>
+            </details>
+
           </section>
 
           <section class="results-panel" aria-labelledby="results-title">
@@ -109,6 +125,7 @@
               <p class="empty-title">Your results appear here.</p>
             </div>
             <div id="result-content" hidden></div>
+            <section id="gemini-result" class="ai-result" tabindex="-1" aria-label="Gemini assessment" hidden></section>
             <div class="limitations">
               <p>A guide, not a guarantee. Verify independently.</p>
             </div>

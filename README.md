@@ -2,6 +2,12 @@
 
 ScamShield helps people assess suspicious messages, links, and ads before clicking, sharing credentials, or paying. The browser checker accepts message/ad text, a complete HTTP or HTTPS URL, image/screenshot text recognized locally, and pasted plain-text email headers/body. An expected domain is optional. It explains the evidence and gives one safe next step.
 
+Optional Gemini analysis adds a separate, consent-based opinion on text,
+emails and included images, with English/Sinhala/Tamil explanations. A Node
+backend keeps the key private; the original local checker stays available.
+See [Gemini configuration and limits](docs/gemini.md). A real key/model and
+backend deployment must be configured before the AI action can work live.
+
 ## What it checks
 
 - Requests for an OTP, PIN, password, or card security code are strong warning signs. The analyzer distinguishes common protective reminders from requests in separate clauses.
@@ -73,14 +79,23 @@ These team-authored examples exercise the documented rules. A matching-case coun
 
 ## Privacy and limitations
 
-Risk analysis uses local JavaScript rules, with no remote AI/API calls. OCR uses a locally bundled Tesseract model in a worker, separate from those rules. The page uses local files and system fonts. Text/link checks use loaded modules; OCR additionally needs the bundled code/model served from this app’s own origin. No offline installation or service-worker cache is provided. There are no accounts, database, analytics, or saved input history. Submitted links are inspected as text and remain non-clickable. Their content and redirects are never fetched.
+The default Check for warning signs action uses local JavaScript rules with no remote analysis calls. OCR uses a locally bundled Tesseract model in a worker, separate from those rules. The page uses local files and system fonts. Text/link checks use loaded modules; OCR additionally needs the bundled code/model served from this app’s own origin. No offline installation or service-worker cache is provided. There are no accounts, database, analytics, or saved input history. Submitted links are inspected as text and remain non-clickable. Their content and redirects are never fetched.
 
-Browser verification observed only fixed same-origin application/OCR asset loads, blob previews and inline Wasm data. No image, email, recognized text or other submitted input was sent in a request. No storage writes, cookies, console calls/errors, or restored inputs after reload were observed; OCR language caching is disabled. The temporary browser profile and screenshots created by the development test script use fictional test inputs.
+Analyze with Gemini is a separate opt-in action. It sends current text/links
+and any included, resized image through the configured backend to Google.
+The consent disclosure explains that data transfer. Google/hosting data-use
+terms apply; this action is not local-only. API keys never enter the frontend.
+AI results are fallible, remain separate from local results, and do not prove
+that a sender, site or offer is genuine. Free-tier eligibility/quotas depend on
+the selected model/account and must be checked in Google AI Studio.
+
+The local-only browser verification observed only fixed same-origin application/OCR asset loads, blob previews and inline Wasm data, with no content transmission. Separate Gemini integration tests verify the consented API path using explicitly simulated Google responses, not a live key/model. No input history or consent is persisted; OCR language caching is disabled. Test profiles and screenshots use fictional inputs. Live Gemini quality and Vercel-hosted operation remain unverified until configured.
 
 The rules are English-language heuristics and can miss scams or flag legitimate messages. ScamShield does not verify websites, check reputation, scan for malware, or guarantee safety. An expected domain is user-supplied, and a matching hostname does not establish that it is official. Look up an official contact or website independently before acting.
 
 ## Verification
 
+- The optional Gemini feature branch passed **106 automated tests**, **39 local-only browser checks** on each of the Node server and Pages output, and **12 additional UI/HTTP integration checks using simulated Google responses**. Both builds passed. A credentialed Gemini/Vercel smoke test and model-quality evaluation remain pending user configuration; see [setup and verification](docs/gemini.md).
 - On 28 November 2026, `npm test` passed 91 tests on Node.js v24.22.3 with zero failures or skipped tests. The cases include the advertisement/email rules, protective wording, supported and unsupported email metadata, exact size boundaries, oversized fields, valid companion input, static builds, and gzip response bytes, MIME, path and method restrictions.
 - After `npm run build`, the built site was served locally and `SCAMSHIELD_URL=http://127.0.0.1:4182/ node tests/browser/verify.mjs` passed all 38 permanent browser checks on Chromium 156.0.8078.79. These include homepage-first navigation and the return-home link, real PNG/JPEG/WebP OCR, edited/blank text, invalid/disguised/oversized images, Cancel/Clear worker termination, email and ad warnings, and the prior keyboard, desktop/mobile, contrast, limits, network/storage and reload checks. Worker network events are monitored too; only fixed asset GETs are allowed, with no input in paths, queries or bodies.
 - The homepage-first routing update passed the same 38-check suite against both the Node development server and the locally served static build. Homepage/checker output bytes and all pinned OCR assets were verified.
