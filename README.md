@@ -26,7 +26,7 @@ Run the core performance measurements with `node scripts/benchmark.js`. This use
 
 The development server serves the website at `http://127.0.0.1:3000/`. Open that address in a browser on the same machine. No dependency installation or build step is required. `PORT=4173 npm start` selects a different port.
 
-The local server serves only the known `src/web/vendor/ocr/eng.traineddata.gz` model as `application/gzip`, preserving its compressed bytes without a `Content-Encoding` header. Other gzip paths remain blocked. OCR integration is tracked in [issue #12](https://github.com/dinuka0987/ScamShield/issues/12).
+The local server serves the pinned gzip model at `src/web/vendor/ocr/eng.traineddata.gz` as `application/gzip`, preserving its compressed bytes without a `Content-Encoding` header. Other gzip paths remain blocked.
 
 For browser verification, keep `npm start` running in one terminal, then run this in another terminal with Chromium installed.
 
@@ -59,7 +59,9 @@ Message/ad text accepts up to 20,000 characters. The URL and expected-domain fie
 
 Choose **Image / screenshot** to select a PNG, JPEG or WebP (at most 8 MiB / 12 megapixels). Choose **Extract text**, wait for the local English OCR, then review/correct the editable text before pressing Check. Recognition does not automatically produce a verdict. Cancel stops the OCR worker; Clear also removes the file/preview. SVG, PDF, GIF, attachments, handwriting and other OCR languages are unsupported. OCR can misread or miss text; it does not authenticate an image or offer.
 
-Choose **Email** to paste From:, optional Reply-To:, Subject: and other plain-text header lines, an empty line, and the message body. The expected domain can be a domain or complete HTTP/HTTPS URL. No mailbox connection, HTML rendering, RFC/MIME decoding, attachment inspection, or SPF/DKIM/DMARC check is performed. Duplicate/ambiguous sender headers are not used for identity comparison. The fictional email button demonstrates mismatched sender/reply domains and an OTP request.
+Choose **Email** to paste From:, optional Reply-To:, Subject: and other plain-text header lines, an empty line, and the message body. The expected domain can be a domain or complete HTTP/HTTPS URL. No mailbox connection, HTML rendering, RFC/MIME decoding, attachment inspection, or SPF/DKIM/DMARC check is performed. Folded headers, text before the leading header block, and duplicate/ambiguous sender headers are not used for identity comparison. Supported address forms and metadata limitations are documented in CONTRACTS.md. The fictional email button demonstrates mismatched sender/reply domains and an OTP request.
+
+The optional standalone animated homepage is available at `/src/web/home.html`; its Check link opens the checker at `/`.
 
 The Message, Website, and Advertisement buttons load fictional examples for you to check. The [demo guide](docs/demo.md) walks through all three.
 
@@ -78,22 +80,22 @@ The rules are English-language heuristics and can miss scams or flag legitimate 
 ## Verification
 
 - On 28 November 2026, `npm test` passed 91 tests on Node.js v24.22.3 with zero failures or skipped tests. The cases include the advertisement/email rules, protective wording, supported and unsupported email metadata, exact size boundaries, oversized fields, valid companion input, static builds, and gzip response bytes, MIME, path and method restrictions.
-- After `npm run build`, the built site was served locally and `SCAMSHIELD_URL=http://127.0.0.1:4182/ node tests/browser/verify.mjs` passed all 37 permanent browser checks on Chromium 156.0.8078.79. These include real PNG/JPEG/WebP OCR, edited/blank text, invalid/disguised/oversized images, Cancel/Clear worker termination, email and ad warnings, and the prior keyboard, desktop/mobile, contrast, limits, network/storage and reload checks. Worker network events are monitored too; only fixed asset GETs are allowed, with no input in paths, queries or bodies.
-
-- The standalone `src/web/home.html` homepage passed seven additional desktop/mobile browser checks for navigation, CTA routing, hover, contrast, reduced motion and local-only assets. Its CTA uses the current checker route `/`; the homepage does not replace the checker.
+- After `npm run build`, the built site was served locally and `SCAMSHIELD_URL=http://127.0.0.1:4184/ node tests/browser/verify.mjs` passed all 37 permanent browser checks on Chromium 156.0.8078.79. These include real PNG/JPEG/WebP OCR, edited/blank text, invalid/disguised/oversized images, Cancel/Clear worker termination, email and ad warnings, and the prior keyboard, desktop/mobile, contrast, limits, network/storage and reload checks. Worker network events are monitored too; only fixed asset GETs are allowed, with no input in paths, queries or bodies.
+- The conflict-resolution run also passed 91 automated tests and the full 37-check OCR/browser suite against locally served `dist/` on port 4182, with all pinned asset hashes and copies verified. The application source matches the independently reviewed candidate.
+- Seven independent homepage smoke checks passed for branding and the checker link, desktop/tablet/mobile overflow, mobile menu and keyboard focus, reduced motion, local resource loading and empty storage. The CTA opened the functional checker.
 - Desktop and mobile screenshots were inspected. The page wrapped long evidence at widths of 320, 375, 768, and 1280 CSS pixels, plus a zoom-equivalent width of 640 CSS pixels.
 - Manual screen-reader speech, native browser zoom controls, physical devices, Firefox, and Safari remain untested. The [browser checklist](tests/browser/checklist.md) and [browser results](tests/browser/results.md) describe the coverage and remaining manual checks.
-- The development server serves application assets and rejects requests for repository metadata and server-side files.
+- The development server serves application assets and rejects requests for repository metadata and server-side files. The model-only gzip route was checked against its exact compressed bytes with no Content-Encoding. All 10 vendored asset/license hashes matched both the provenance manifest and built copies; three official npm archives matched their recorded integrity, and nine bundled runtime/license files matched those archives byte-for-byte.
 
 The following core measurements used Node.js v24.22.3 on Linux x64 with an AMD EPYC 9V74, using 20 warm-up runs and 100 measured samples per case.
 
 | Fictional input | Length | Median ms | 95th percentile ms |
 | --- | --- | --- | --- |
-| Typical credential request | 56 | 0.035 | 0.104 |
-| Ordinary message at the limit | 20,000 | 6.030 | 6.781 |
-| Repeated links at the limit | 20,000 | 12.547 | 14.095 |
-| Repeated credential requests at the limit | 20,000 | 11.348 | 16.362 |
-| Whitespace-padded message at the limit | 20,000 | 3.185 | 3.920 |
+| Typical credential request | 56 | 0.040 | 0.155 |
+| Ordinary message at the limit | 20,000 | 7.263 | 19.401 |
+| Repeated links at the limit | 20,000 | 13.023 | 22.867 |
+| Repeated credential requests at the limit | 20,000 | 11.667 | 17.154 |
+| Whitespace-padded message at the limit | 20,000 | 3.319 | 3.664 |
 | Oversized message | 1,000,000 | 0.012 | 0.014 |
 
 These measurements cover the synchronous analyzer on the recorded cloud machine. OCR, browser rendering and other devices require separate measurements.

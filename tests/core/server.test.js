@@ -19,7 +19,7 @@ test('the server serves local web gzip bytes with explicit MIME and path/method 
     await writeFile(join(root, 'package.json'), '{"type":"module"}');
     await copyFile(new URL('../../scripts/serve.js', import.meta.url), join(root, 'scripts/serve.js'));
     await writeFile(join(root, 'src/web/vendor/ocr/eng.traineddata.gz'), compressed);
-    await writeFile(join(root, 'src/web/vendor/ocr/unrelated.gz'), compressed);
+    await writeFile(join(root, 'src/web/vendor/ocr/other.gz'), compressed);
     await writeFile(join(root, 'src/web/vendor/example.gz'), compressed);
     await writeFile(join(root, 'src/web/.hidden.gz'), compressed);
     await writeFile(join(root, 'src/analysis/example.gz'), compressed);
@@ -55,7 +55,7 @@ test('the server serves local web gzip bytes with explicit MIME and path/method 
     assert.equal(head.headers.get('content-encoding'), null);
     assert.equal((await head.arrayBuffer()).byteLength, 0);
 
-    for (const path of ['/src/web/.hidden.gz', '/src/analysis/example.gz', '/src/web/vendor/example.gz', '/src/web/vendor/ocr/unrelated.gz', '/package.json']) {
+    for (const path of ['/src/web/.hidden.gz', '/src/analysis/example.gz', '/src/web/vendor/example.gz', '/src/web/vendor/ocr/other.gz', '/package.json']) {
       assert.equal((await fetch(base + path)).status, 404, path);
     }
     assert.equal((await fetch(base + '/src/web/vendor/ocr/eng.traineddata.gz', { method: 'POST' })).status, 405);
