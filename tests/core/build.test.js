@@ -9,7 +9,8 @@ test('static deployment copies application assets and recovers after a failed bu
   const root = await mkdtemp(join(tmpdir(), 'scamshield-static-test-'));
   const output = join(root, 'dist');
   const assets = {
-    'index.html': '<!doctype html><title>Build fixture</title>',
+    'index.html': '<!doctype html><title>Checker fixture</title>',
+    'src/web/home.html': '<!doctype html><title>Home fixture</title><a href="/fraud-checker">Check</a>',
     'styles/main.css': 'body { color: black; }',
     'src/analysis/analyze.js': 'export const example = true;',
     'src/web/app.js': 'export const example = true;',
@@ -36,8 +37,10 @@ test('static deployment copies application assets and recovers after a failed bu
     });
     build();
     for (const [path, content] of Object.entries(assets)) {
-      assert.deepEqual(await readFile(join(output, path)), Buffer.from(content));
+      const publishedPath = path === 'index.html' ? 'fraud-checker/index.html' : path;
+      assert.deepEqual(await readFile(join(output, publishedPath)), Buffer.from(content));
     }
+    assert.equal(await readFile(join(output, 'index.html'), 'utf8'), assets['src/web/home.html']);
     for (const path of ['README.md', 'package.json', 'scripts/build.js', 'src/web/.private-fixture']) {
       await assert.rejects(access(join(output, path)), { code: 'ENOENT' });
     }
@@ -52,7 +55,8 @@ test('static deployment copies application assets and recovers after a failed bu
     await assert.rejects(access(output), { code: 'ENOENT' });
     await unlink(link);
     build();
-    assert.deepEqual(await readFile(join(output, 'index.html')), Buffer.from(assets['index.html']));
+    assert.deepEqual(await readFile(join(output, 'index.html')), Buffer.from(assets['src/web/home.html']));
+    assert.deepEqual(await readFile(join(output, 'fraud-checker/index.html')), Buffer.from(assets['index.html']));
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -82,13 +86,14 @@ test('GitHub Pages build supports the project prefix without changing local OCR 
       await copyFile(new URL('../../scripts/' + name, import.meta.url), join(root, 'scripts', name));
     }
     execFileSync(process.execPath, [join(root, 'scripts/build-pages.js')], { stdio: 'pipe' });
-    const html = await readFile(join(root, 'dist/index.html'), 'utf8');
+    const html = await readFile(join(root, 'dist/fraud-checker/index.html'), 'utf8');
     assert.match(html, /href="\/ScamShield\/styles\/main.css"/);
     assert.match(html, /src="\/ScamShield\/src\/web\/app.js"/);
     assert.match(html, /href="\/ScamShield\/"/);
     assert.match(html, /href="#check"/);
     assert.match(html, /href="https:\/\/example.org\/"/);
     assert.equal(await readFile(join(root, 'dist/src/web/home.html'), 'utf8'), '<a href="/ScamShield/fraud-checker/">Check</a>');
+    assert.equal(await readFile(join(root, 'dist/index.html'), 'utf8'), '<a href="/ScamShield/fraud-checker/">Check</a>');
     await access(join(root, 'dist/.nojekyll'));
     for (const name of ['src/web/app.js', 'src/web/ocr-frame.html', 'src/web/vendor/ocr/eng.traineddata.gz', 'src/web/vendor/ocr/LICENSE']) {
       assert.deepEqual(await readFile(join(root, 'dist', name)), Buffer.from(files[name]));

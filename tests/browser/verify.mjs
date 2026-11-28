@@ -8,7 +8,13 @@ import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { INPUT_LIMITS } from '../../src/analysis/analyze.js';
 
-const base = process.env.SCAMSHIELD_URL ?? 'http://127.0.0.1:3000/';
+const configuredUrl = new URL(process.env.SCAMSHIELD_URL ?? 'http://127.0.0.1:3000/');
+const applicationRoot = new URL(process.env.SCAMSHIELD_BASE_PATH ?? '/', configuredUrl);
+assert.equal(applicationRoot.origin, configuredUrl.origin, 'Use the same local origin for both pages');
+assert.ok(applicationRoot.pathname.endsWith('/'), 'The application base path must end in /');
+const checkerPath = new URL('fraud-checker', applicationRoot).pathname;
+const base = configuredUrl.pathname === applicationRoot.pathname || configuredUrl.pathname === new URL('index.html', applicationRoot).pathname
+  ? new URL('fraud-checker', applicationRoot).href : configuredUrl.href;
 assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(new URL(base).hostname), 'Use a local test server');
 assert.equal((await fetch(base)).status, 200, 'Start the documented local server first');
 const profile = await mkdtemp(join(tmpdir(), 'scamshield-browser-'));
@@ -28,6 +34,7 @@ const runtimeErrors = [];
 const dialogs = [];
 const storageWrites = [];
 const requestMethods = [];
+const attachmentChecks = new Set();
 let passed = 0;
 
 async function until(check, label, timeoutMs = 10_000) {
@@ -152,11 +159,23 @@ try {
     }
     if (message.method === 'Target.attachedToTarget') {
       const session = message.params.sessionId;
-      (async () => {
+      const targetId = message.params.targetInfo.targetId;
+      const attachment = (async () => {
         await send('Network.enable', {}, session);
         await send('Runtime.enable', {}, session);
         await send('Runtime.runIfWaitingForDebugger', {}, session);
-      })().catch(failure => runtimeErrors.push(failure.message));
+      })().catch(async failure => {
+        // Cancel/Clear may terminate this worker while monitoring is attaching.
+        // Ignore a closed-session protocol error only after confirming that
+        // exact target no longer exists; application exceptions still fail.
+        if (/session.*not found|target closed/i.test(failure.message)) {
+          const { targetInfos } = await send('Target.getTargets');
+          if (!targetInfos.some(target => target.targetId === targetId)) return;
+        }
+        runtimeErrors.push(failure.message);
+      });
+      attachmentChecks.add(attachment);
+      attachment.finally(() => attachmentChecks.delete(attachment));
     }
     if (message.method === 'Runtime.consoleAPICalled') consoleCalls.push(message.params.type);
     if (message.method === 'Runtime.exceptionThrown') runtimeErrors.push(message.params.exceptionDetails.text);
@@ -174,8 +193,19 @@ try {
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1080, deviceScaleFactor: 1, mobile: false });
   const version = await send('Browser.getVersion');
   console.log(`Browser: ${version.product}`);
-  await send('Page.navigate', { url: base });
-  await until(() => evaluate("document.querySelector('#check-button')?.disabled === false"), 'module startup');
+  await test('homepage opens first and its CTA navigates to the checker with a working home link', async () => {
+    await send('Page.navigate', { url: applicationRoot.href });
+    await until(() => evaluate("document.querySelector('#checker-link') !== null"), 'homepage startup');
+    assert.equal(await evaluate("document.querySelector('#checker-link').getAttribute('href')"), checkerPath);
+    await evaluate("document.querySelector('#checker-link').click()");
+    await until(() => evaluate("document.querySelector('#check-button')?.disabled === false"), 'checker navigation');
+    assert.ok(await evaluate(`location.pathname.startsWith(${JSON.stringify(checkerPath)})`));
+    assert.equal(await evaluate("document.querySelector('.wordmark').getAttribute('href')"), applicationRoot.pathname);
+    await evaluate("document.querySelector('.wordmark').click()");
+    await until(() => evaluate(`location.pathname === ${JSON.stringify(applicationRoot.pathname)} && document.querySelector('#checker-link') !== null`), 'home navigation');
+    await evaluate("document.querySelector('#checker-link').click()");
+    await until(() => evaluate("document.querySelector('#check-button')?.disabled === false"), 'return to checker');
+  });
   await screenshot('desktop-empty.png');
   const initialRequests = requests.length;
 
@@ -666,13 +696,14 @@ try {
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1080, deviceScaleFactor: 1, mobile: false });
   });
   await test('OCR and email send no input to any server and leave no browser storage', async () => {
+    await Promise.all([...attachmentChecks]);
     const assets = new Set([
-      '/', '/styles/main.css', '/src/web/app.js', '/src/web/input-modes.js', '/src/web/image-ocr.js',
+      '/', '/fraud-checker', '/fraud-checker/', '/fraud-checker/index.html', '/styles/main.css', '/src/web/app.js', '/src/web/input-modes.js', '/src/web/image-ocr.js',
       '/src/analysis/analyze.js', '/src/analysis/text.js', '/src/analysis/urls.js', '/src/analysis/communications.js',
       '/src/web/ocr-frame.html', '/src/web/ocr-runner.js', '/src/web/vendor/ocr/tesseract.esm.min.js',
       '/src/web/vendor/ocr/worker.min.js', '/src/web/vendor/ocr/eng.traineddata.gz',
       '/src/web/vendor/ocr/tesseract-core-simd-lstm.wasm.js', '/src/web/vendor/ocr/tesseract-core-lstm.wasm.js',
-    ]);
+    ].map(path => new URL(path.slice(1), applicationRoot).pathname));
     const unexpected = requests.filter(url => !url.startsWith('blob:')
       && !url.startsWith('data:application/octet-stream;base64,')
       && (new URL(url).origin !== new URL(base).origin || !assets.has(new URL(url).pathname) || new URL(url).search));

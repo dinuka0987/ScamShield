@@ -1,6 +1,34 @@
 # Browser verification results
 
-## Compact checker copy — current run
+## Homepage-first navigation — current run
+
+The user requested opening the homepage first, then navigating to the checker.
+The development server now serves home at `/` (and `/index.html`) and the
+checker at `/fraud-checker`, including its trailing-slash/index aliases. The
+homepage CTA points to that checker route; its brand link returns to `/`.
+Static builds publish home as `dist/index.html` and the checker as
+`dist/fraud-checker/index.html`, preserving one source for each page.
+
+The routing work from `67cec38` was integrated with Member 1's compact-copy
+cleanup from main `521d555`. All **91 automated tests** passed, including
+updated development-server page fixtures and static page-output checks.
+The complete **38-check Chromium suite** passed against both the Node server
+(port 4176) and static output (port 4182). Its new initial test actually opens
+home, clicks to the checker, returns home through the logo, and opens the
+checker again before running all existing text/email/OCR/privacy checks.
+
+Cancel may close a worker while DevTools monitoring attaches. The harness now
+ignores a closed-session protocol error only when the exact target is confirmed
+gone; application exceptions and all privacy assertions remain enforced. The
+static suite passed after this harness correction. Seven separate homepage
+layout/menu/contrast/reduced-motion checks also passed with the new CTA path.
+Node.js v24.22.3 / Chromium 156.0.8078.79; no deployment was performed.
+
+Node artifacts: `/tmp/scamshield-evidence-aH1AS3`.
+Static artifacts: `/tmp/scamshield-evidence-EkT9Lm`.
+The earlier evidence below is historical; remaining manual checks still apply.
+
+## Compact checker copy baseline
 
 On 28 November 2026, the user requested removing repeated instructions and
 technical helper text from the checker. The text/URL/domain hint paragraphs,
@@ -20,6 +48,36 @@ Desktop and mobile captures in `/tmp/scamshield-evidence-mJRcIK` were inspected.
 These temporary artifacts may not persist. Earlier sections below record the
 previous interface and its baseline measurements; persistent size hints are no
 longer part of the current layout. The remaining manual coverage limits apply.
+
+## Integrated OCR/email and conflict resolution baseline
+
+On 2026-11-28, the candidate merging frontend `c63b3b8` with reviewed main
+`bbb4b3a` passed **91 automated tests, 37 checker/OCR browser checks and
+7 separate homepage checks** on Node.js v24.22.3 / Chromium 156.0.8078.79.
+The README/server conflicts were resolved without modifying the homepage,
+checker frontend or vendored assets. All independent core and server regression
+tests from Member 1 are retained. The server fixture now exercises the real
+model route and verifies that an unrelated existing gzip file remains blocked.
+
+`npm run build` passed. The browser suites used the built `dist/` served on
+local port 4182. Real PNG, JPEG and WebP recognition, editable and blank OCR
+text, image-type/size/signature/pixel checks, Cancel/Clear worker termination,
+email warnings, desktop/mobile layout and the original accessibility/privacy
+assertions passed. Worker-level request monitoring allowed only fixed local
+asset GETs, blob previews and bundled inline Wasm: no input in request paths,
+queries or bodies, external requests, browser storage, console calls/errors,
+or restored input was observed in the exercised flows.
+
+Pinned vendor hashes and built copies were verified; the standalone homepage's
+built bytes match its source. `node scripts/experiments.js` passed all 27
+existing synthetic cases. The six core benchmark scenarios completed separately;
+README records current measured timings and machine context, not OCR latency.
+
+Checker/OCR artifacts: `/tmp/scamshield-evidence-hvqoe6`.
+Homepage artifacts: `/tmp/scamshield-evidence-pEYtd7`.
+These are temporary local test artifacts. Existing manual browser/device
+limitations below remain; no Vercel deployment was performed.
+
 
 ## PC layout baseline
 

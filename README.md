@@ -24,9 +24,9 @@ Run just the independent acceptance tests with `node --test tests/acceptance/*.t
 
 Run the core performance measurements with `node scripts/benchmark.js`. This uses fictional inputs and prints the runtime, CPU model, median, and 95th-percentile times.
 
-The development server serves the website at `http://127.0.0.1:3000/`. Open that address in a browser on the same machine. No dependency installation or build step is required. `PORT=4173 npm start` selects a different port.
+The development server opens the homepage at `http://127.0.0.1:3000/`. Click **Check for Fraud** to open `/fraud-checker`. Click the checker’s ScamShield logo to return home. Open the server address in a browser on the same machine. No dependency installation or build step is required. `PORT=4173 npm start` selects a different port.
 
-The local server serves the pinned gzip model at `src/web/vendor/ocr/eng.traineddata.gz` as `application/gzip`, preserving their compressed bytes without a `Content-Encoding` header.
+The local server serves the pinned gzip model at `src/web/vendor/ocr/eng.traineddata.gz` as `application/gzip`, preserving its compressed bytes without a `Content-Encoding` header. Other gzip paths remain blocked.
 
 For browser verification, keep `npm start` running in one terminal, then run this in another terminal with Chromium installed.
 
@@ -34,7 +34,7 @@ For browser verification, keep `npm start` running in one terminal, then run thi
 node tests/browser/verify.mjs
 ```
 
-`CHROMIUM_BIN` can select an installed Chromium-compatible executable. `SCAMSHIELD_URL` can select a different loopback server address. Chromium is a development test tool.
+`CHROMIUM_BIN` can select an installed Chromium-compatible executable. `SCAMSHIELD_URL` can select a different loopback server address. For a locally served GitHub Pages build, set `SCAMSHIELD_BASE_PATH=/ScamShield/` and use a URL ending in `/ScamShield/`; the browser checks retain the homepage/checker navigation and use the prefixed asset allowlist. Chromium is a development test tool.
 
 The analyzer's callable interface and result fields are in [CONTRACTS.md](CONTRACTS.md).
 
@@ -63,7 +63,7 @@ Choose **Image / screenshot** to select a PNG, JPEG or WebP (at most 8 MiB / 12 
 
 Choose **Email** to paste From:, optional Reply-To:, Subject: and other plain-text header lines, an empty line, and the message body. The expected domain can be a domain or complete HTTP/HTTPS URL. No mailbox connection, HTML rendering, RFC/MIME decoding, attachment inspection, or SPF/DKIM/DMARC check is performed. Folded headers, text before the leading header block, and duplicate/ambiguous sender headers are not used for identity comparison. Supported address forms and metadata limitations are documented in CONTRACTS.md. The fictional email button demonstrates mismatched sender/reply domains and an OTP request.
 
-The optional standalone animated homepage is available at `/src/web/home.html`; its Check link opens the checker at `/`.
+The animated homepage is the default `/` page. Its **Check for Fraud** link opens `/fraud-checker`, where the existing text, image/OCR and email tools are available. The original `/src/web/home.html` URL remains a homepage alias. Static builds publish the homepage as `dist/index.html` and the checker as `dist/fraud-checker/index.html`; both pages keep the existing absolute local asset URLs.
 
 The Message, Website, and Advertisement buttons load fictional examples for you to check. The [demo guide](docs/demo.md) walks through all three.
 
@@ -82,7 +82,8 @@ The rules are English-language heuristics and can miss scams or flag legitimate 
 ## Verification
 
 - On 28 November 2026, `npm test` passed 91 tests on Node.js v24.22.3 with zero failures or skipped tests. The cases include the advertisement/email rules, protective wording, supported and unsupported email metadata, exact size boundaries, oversized fields, valid companion input, static builds, and gzip response bytes, MIME, path and method restrictions.
-- After `npm run build`, the built site was served locally and `SCAMSHIELD_URL=http://127.0.0.1:4184/ node tests/browser/verify.mjs` passed all 37 permanent browser checks on Chromium 156.0.8078.79. These include real PNG/JPEG/WebP OCR, edited/blank text, invalid/disguised/oversized images, Cancel/Clear worker termination, email and ad warnings, and the prior keyboard, desktop/mobile, contrast, limits, network/storage and reload checks. Worker network events are monitored too; only fixed asset GETs are allowed, with no input in paths, queries or bodies.
+- After `npm run build`, the built site was served locally and `SCAMSHIELD_URL=http://127.0.0.1:4182/ node tests/browser/verify.mjs` passed all 38 permanent browser checks on Chromium 156.0.8078.79. These include homepage-first navigation and the return-home link, real PNG/JPEG/WebP OCR, edited/blank text, invalid/disguised/oversized images, Cancel/Clear worker termination, email and ad warnings, and the prior keyboard, desktop/mobile, contrast, limits, network/storage and reload checks. Worker network events are monitored too; only fixed asset GETs are allowed, with no input in paths, queries or bodies.
+- The homepage-first routing update passed the same 38-check suite against both the Node development server and the locally served static build. Homepage/checker output bytes and all pinned OCR assets were verified.
 - Seven independent homepage smoke checks passed for branding and the checker link, desktop/tablet/mobile overflow, mobile menu and keyboard focus, reduced motion, local resource loading and empty storage. The CTA opened the functional checker.
 - Desktop and mobile screenshots were inspected. The page wrapped long evidence at widths of 320, 375, 768, and 1280 CSS pixels, plus a zoom-equivalent width of 640 CSS pixels.
 - Manual screen-reader speech, native browser zoom controls, physical devices, Firefox, and Safari remain untested. The [browser checklist](tests/browser/checklist.md) and [browser results](tests/browser/results.md) describe the coverage and remaining manual checks.
