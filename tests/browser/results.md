@@ -1,6 +1,35 @@
 # Browser verification results
 
-## PC layout — latest run
+## Integrated OCR/email and conflict resolution — latest run
+
+On 2026-11-28, the candidate merging frontend `c63b3b8` with reviewed main
+`bbb4b3a` passed **91 automated tests, 37 checker/OCR browser checks and
+7 separate homepage checks** on Node.js v24.22.3 / Chromium 156.0.8078.79.
+The README/server conflicts were resolved without modifying the homepage,
+checker frontend or vendored assets. All independent core and server regression
+tests from Member 1 are retained. The server fixture now exercises the real
+model route and verifies that an unrelated existing gzip file remains blocked.
+
+`npm run build` passed. The browser suites used the built `dist/` served on
+local port 4182. Real PNG, JPEG and WebP recognition, editable and blank OCR
+text, image-type/size/signature/pixel checks, Cancel/Clear worker termination,
+email warnings, desktop/mobile layout and the original accessibility/privacy
+assertions passed. Worker-level request monitoring allowed only fixed local
+asset GETs, blob previews and bundled inline Wasm: no input in request paths,
+queries or bodies, external requests, browser storage, console calls/errors,
+or restored input was observed in the exercised flows.
+
+Pinned vendor hashes and built copies were verified; the standalone homepage's
+built bytes match its source. `node scripts/experiments.js` passed all 27
+existing synthetic cases. The six core benchmark scenarios completed separately;
+README records current measured timings and machine context, not OCR latency.
+
+Checker/OCR artifacts: `/tmp/scamshield-evidence-hvqoe6`.
+Homepage artifacts: `/tmp/scamshield-evidence-pEYtd7`.
+These are temporary local test artifacts. Existing manual browser/device
+limitations below remain; no Vercel deployment was performed.
+
+## PC layout baseline
 
 The desktop layout follow-up was tested on 2026-11-28 at source
 `ad32ecaa5e4901d0740f01de76eafb165238551f`, based on main

@@ -21,13 +21,14 @@ const contentTypes = new Map([
 ]);
 
 function isApplicationAsset(path) {
+  const extension = extname(path);
   return (path === 'index.html' || /^(?:styles|src\/(?:analysis|web))\//.test(path))
     && path.split('/').every(segment => segment && !segment.startsWith('.'))
-    && (extname(path) !== '.gz' || path === 'src/web/vendor/ocr/eng.traineddata.gz')
-    && contentTypes.has(extname(path));
+    && contentTypes.has(extension)
+    && (extension !== '.gz' || path === 'src/web/vendor/ocr/eng.traineddata.gz');
 }
 
-createServer(async (request, response) => {
+const server = createServer(async (request, response) => {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405, { Allow: 'GET, HEAD' }).end();
     return;
@@ -56,6 +57,8 @@ createServer(async (request, response) => {
   } catch {
     response.writeHead(404).end();
   }
-}).listen(port, hostname, () => {
-  console.log(`ScamShield is listening on ${hostname}:${port}`);
+});
+
+server.listen(port, hostname, () => {
+  console.log(`ScamShield is listening on ${hostname}:${server.address().port}`);
 });

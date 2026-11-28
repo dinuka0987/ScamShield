@@ -41,13 +41,15 @@ export function inspectOffers(maskedText, original, hasStrongOffer) {
 }
 
 function headerAddress(value) {
-  const matches = [...value.matchAll(/[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@([a-z0-9][a-z0-9.-]{0,251}[a-z0-9])\b/gi)];
-  if (matches.length !== 1) return null;
-  const match = matches[0];
+  const trimmed = value.trim();
+  const angled = /^[^<>@]*<([^<>]+)>$/.exec(trimmed);
+  const address = angled ? angled[1].trim() : trimmed;
+  const match = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@([a-z0-9][a-z0-9.-]{0,251}[a-z0-9])\.?$/i.exec(address);
+  if (!match) return null;
   const domain = match[1].toLowerCase().replace(/\.$/, '');
   const labels = domain.split('.');
   if (labels.length < 2 || labels.some(label => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))) return null;
-  return { evidence: match[0], domain };
+  return { evidence: address, domain };
 }
 
 const matchesDomain = (host, expected) => host === expected || host.endsWith('.' + expected);
@@ -55,19 +57,26 @@ const matchesDomain = (host, expected) => host === expected || host.endsWith('.'
 export function inspectEmailHeaders(text, expected) {
   // Plain text headers only, ending at the first empty line. Never interpret
   // pasted HTML/MIME, quoted body headers, encoded display names, or attachments.
-  const separator = text.search(/\r?\n[\t ]*\r?\n/);
-  const headerBlock = separator === -1 ? text : text.slice(0, separator);
-  const fromHeaders = [...headerBlock.matchAll(/^From:[\t ]*([^\r\n]+)$/gim)];
-  const replyHeaders = [...headerBlock.matchAll(/^Reply-To:[\t ]*([^\r\n]+)$/gim)];
+  const fromHeaders = [];
+  const replyHeaders = [];
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim()) break;
+    const header = /^([a-z][a-z0-9-]*):[\t ]*(.*)$/i.exec(line);
+    // A body line or folded/unsupported header makes this unsuitable for the
+    // deliberately small metadata parser. The normal text checks still run.
+    if (!header) return [];
+    if (header[1].toLowerCase() === 'from') fromHeaders.push(header);
+    if (header[1].toLowerCase() === 'reply-to') replyHeaders.push(header);
+  }
   if (fromHeaders.length !== 1) return [];
-  const from = headerAddress(fromHeaders[0][1]);
+  const from = headerAddress(fromHeaders[0][2]);
   if (!from) return [];
   const findings = [];
   if (expected && !matchesDomain(from.domain, expected)) {
     findings.push(finding('email-sender-domain', 'url', 'review', from.evidence,
       `The pasted sender domain is ${from.domain}, which does not match ${expected} or its subdomains. Verify the sender independently; pasted headers are not authenticated.`));
   }
-  const reply = replyHeaders.length === 1 ? headerAddress(replyHeaders[0][1]) : null;
+  const reply = replyHeaders.length === 1 ? headerAddress(replyHeaders[0][2]) : null;
   if (reply && !matchesDomain(reply.domain, from.domain) && !matchesDomain(from.domain, reply.domain)
     && !(expected && matchesDomain(from.domain, expected) && matchesDomain(reply.domain, expected))) {
     findings.push(finding('email-reply-domain', 'url', 'review', reply.evidence,

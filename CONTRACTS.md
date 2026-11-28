@@ -82,7 +82,11 @@ mismatch with a valid user-supplied expectedDomain and unrelated Reply-To
 domains create review findings of kind url, with the exact address as evidence.
 Expected domains retain normal hostname/subdomain handling and may be complete
 HTTP/HTTPS URLs. Headers after the first empty line are body text, not identity
-metadata. Ambiguous/duplicate headers are not used to infer sender identity.
+metadata. Plain addresses and display names with angle-bracket addresses are supported.
+The leading block must contain only single-line header fields. Folded headers,
+body text before From, trailing address text and ambiguous/duplicate sender
+headers are not used to infer sender identity. An ambiguous Reply-To is skipped
+while an unambiguous sender can still be compared.
 
 This is not RFC email/MIME parsing, inbox access, SPF/DKIM/DMARC authentication,
 attachment inspection, reputation lookup, image-authenticity verification,

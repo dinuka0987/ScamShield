@@ -6,9 +6,9 @@ ScamShield helps people assess suspicious messages, links, and ads before clicki
 
 - Requests for an OTP, PIN, password, or card security code are strong warning signs. The analyzer distinguishes common protective reminders from requests in separate clauses.
 - Urgency is informational on its own. Payment requests with immediate pressure, and guaranteed returns with an upfront fee, raise strong warnings.
+- Extreme 90–100% discount claims, standalone prize claims, guaranteed/risk-free investment promises, and explicit messaging-service payment/restricted-contact instructions warrant review. An affirmative prize claim with a claim fee raises a strong warning. These rules do not establish whether an offer is genuine.
+- A leading plain-text email header block can be checked for a From domain outside an expected domain and an unrelated Reply-To domain. These are review findings from unverified pasted text. Supported single-line header formats are documented in [CONTRACTS.md](CONTRACTS.md).
 - The analyzer extracts HTTP and HTTPS links, shows parsed hostnames, and recommends review for IP hosts or hostnames outside the expected domain and its subdomains.
-- Additional offer checks flag integer 90–100% discount claims, prize/fee combinations, guaranteed investment promises, and restricted off-platform payment/contact instructions. Review signals can also occur in legitimate offers; contact details alone are not treated as scams.
-- Plain-text email checks compare an unambiguous From domain with the expected domain and flag unrelated Reply-To addresses. These are unverified pasted headers, not sender authentication.
 - The strongest finding sets the level. A low result means the checker found no obvious warning signs. Verify the sender, link, or offer independently.
 
 ## Development
@@ -26,7 +26,7 @@ Run the core performance measurements with `node scripts/benchmark.js`. This use
 
 The development server serves the website at `http://127.0.0.1:3000/`. Open that address in a browser on the same machine. No dependency installation or build step is required. `PORT=4173 npm start` selects a different port.
 
-For a managed cloud HTTP preview, configure port 3000 in the environment's HTTP Previews and run `SCAMSHIELD_HOST=0.0.0.0 npm start`. Open the preview URL provided by the platform. The regular `npm start` command binds to `127.0.0.1`.
+The local server serves only the known `src/web/vendor/ocr/eng.traineddata.gz` model as `application/gzip`, preserving its compressed bytes without a `Content-Encoding` header. Other gzip paths remain blocked. OCR integration is tracked in [issue #12](https://github.com/dinuka0987/ScamShield/issues/12).
 
 For browser verification, keep `npm start` running in one terminal, then run this in another terminal with Chromium installed.
 
@@ -77,8 +77,10 @@ The rules are English-language heuristics and can miss scams or flag legitimate 
 
 ## Verification
 
-- On 28 November 2026, `npm test` passed 67 tests on Node.js v24.22.3, including 39 analysis tests, one static-build regression test, and 27 independent acceptance tests, with zero failures or skipped tests. The cases include exact size boundaries, oversized fields, valid companion input, whitespace-heavy messages, and safe repeatable static output.
+- On 28 November 2026, `npm test` passed 91 tests on Node.js v24.22.3 with zero failures or skipped tests. The cases include the advertisement/email rules, protective wording, supported and unsupported email metadata, exact size boundaries, oversized fields, valid companion input, static builds, and gzip response bytes, MIME, path and method restrictions.
 - After `npm run build`, the built site was served locally and `SCAMSHIELD_URL=http://127.0.0.1:4182/ node tests/browser/verify.mjs` passed all 37 permanent browser checks on Chromium 156.0.8078.79. These include real PNG/JPEG/WebP OCR, edited/blank text, invalid/disguised/oversized images, Cancel/Clear worker termination, email and ad warnings, and the prior keyboard, desktop/mobile, contrast, limits, network/storage and reload checks. Worker network events are monitored too; only fixed asset GETs are allowed, with no input in paths, queries or bodies.
+
+- The standalone `src/web/home.html` homepage passed seven additional desktop/mobile browser checks for navigation, CTA routing, hover, contrast, reduced motion and local-only assets. Its CTA uses the current checker route `/`; the homepage does not replace the checker.
 - Desktop and mobile screenshots were inspected. The page wrapped long evidence at widths of 320, 375, 768, and 1280 CSS pixels, plus a zoom-equivalent width of 640 CSS pixels.
 - Manual screen-reader speech, native browser zoom controls, physical devices, Firefox, and Safari remain untested. The [browser checklist](tests/browser/checklist.md) and [browser results](tests/browser/results.md) describe the coverage and remaining manual checks.
 - The development server serves application assets and rejects requests for repository metadata and server-side files.
@@ -87,12 +89,12 @@ The following core measurements used Node.js v24.22.3 on Linux x64 with an AMD E
 
 | Fictional input | Length | Median ms | 95th percentile ms |
 | --- | --- | --- | --- |
-| Typical credential request | 56 | 0.022 | 0.054 |
-| Ordinary message at the limit | 20,000 | 2.530 | 3.297 |
-| Repeated links at the limit | 20,000 | 4.757 | 5.732 |
-| Repeated credential requests at the limit | 20,000 | 5.248 | 6.138 |
-| Whitespace-padded message at the limit | 20,000 | 0.388 | 0.456 |
-| Oversized message | 1,000,000 | 0.009 | 0.011 |
+| Typical credential request | 56 | 0.035 | 0.104 |
+| Ordinary message at the limit | 20,000 | 6.030 | 6.781 |
+| Repeated links at the limit | 20,000 | 12.547 | 14.095 |
+| Repeated credential requests at the limit | 20,000 | 11.348 | 16.362 |
+| Whitespace-padded message at the limit | 20,000 | 3.185 | 3.920 |
+| Oversized message | 1,000,000 | 0.012 | 0.014 |
 
 These measurements cover the synchronous analyzer on the recorded cloud machine. OCR, browser rendering and other devices require separate measurements.
 
