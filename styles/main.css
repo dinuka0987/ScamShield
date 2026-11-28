@@ -58,6 +58,7 @@ input::placeholder, textarea::placeholder { color: #687164; opacity: 1; }
 input:focus, textarea:focus { border-color: var(--green); }
 input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--error); }
 .field-hint { color: var(--muted); font-size: 11px; line-height: 1.6; margin: 7px 0 0; }
+.field-limit { display: block; margin-top: 4px; }
 .field-error, .validation-summary { font-size: 12px; color: var(--error); line-height: 1.6; margin: 7px 0 0; }
 .validation-summary { border-left: 3px solid var(--error); background: #fff2ec; padding: 10px 12px; margin-bottom: 16px; }
 .form-actions { display: flex; gap: 12px; align-items: stretch; }

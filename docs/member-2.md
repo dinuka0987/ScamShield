@@ -21,6 +21,12 @@
 - `tests/browser/checklist.md` and `tests/browser/results.md`: actual browser
   evidence, repeatable commands, and clearly identified remaining manual checks.
 - `docs/demo.md`: a three-minute demo, leaving 1–2 minutes for Q&A.
+- Issue #5 follow-up: limit hints import the shared `INPUT_LIMITS` export
+  (20,000 text units; 2,048 for each URL-related field). They explain that
+  some symbols count as multiple characters and that an expected domain can
+  be a complete HTTP/HTTPS URL. No maxlength, trimming or truncation is added.
+  Five permanent browser checks exercise the hints, oversized fields, valid
+  companions and exact boundaries through native browser text insertion.
 
 Member 1's shared setup, core, tests and README are unchanged by this frontend
 work. No dependency or lockfile was added. `CONTRACTS.md` agrees with V1.
@@ -28,21 +34,23 @@ Codex assisted implementation, testing and documentation; it is not used at runt
 
 ## Integration and validation
 
-Member 1's core and the initial test/docs handoff were merged into `main` in
-PRs #1 and #2. Member 2 normally merged that published history into
-`codex/frontend` (fast-forward to `c91900c`) before implementation. All 35 tests
-passed at that gate. The frontend source tested is commit
-`3a84717129376eb48f5681e6fbda20bc63d3fed7`.
+The original frontend was integrated in PR #3. For issue #5, Member 2 read the
+issue and PR #6 comments, then normally merged verified main
+`d20f15c82317de74499a2bb0245b52be063a7168` into `codex/frontend`. Member 1's
+input bounds, core regression tests, contract and benchmark are already in
+that main through PR #6. Tested frontend/verification source for the follow-up:
+`a0b278dc49d168b81261b4adde1df8649e54ad2e`.
 
 Working directory: repository root. Validated on 2026-11-28 with Node.js
 v24.22.3 and Chromium 156.0.8078.79 on Linux.
 
 | Command/check | Actual result |
 | --- | --- |
-| `npm test` | **35 passed, 0 failed, 0 skipped** (15 acceptance + 20 core) |
+| `npm test` | **44 passed, 0 failed, 0 skipped** (15 acceptance + 29 core) |
 | `node --test tests/acceptance/*.test.js` | **15 passed, 0 failed** |
 | `npm start` | Existing documented server serves the real page, CSS and ES modules on port 3000 |
-| `node tests/browser/verify.mjs` | **20 browser checks passed**; see results.md |
+| `node tests/browser/verify.mjs` | **25 browser checks passed**; see results.md |
+| `node scripts/benchmark.js` | All six fictional cases completed; measured table and machine context in results.md |
 | `node --check src/web/app.js` | Pass |
 | `git diff --check` | Pass |
 | Protected Member 1 paths compared with current main | No frontend changes |
@@ -56,8 +64,8 @@ The zoom-equivalent 640 CSS-pixel layout was checked; this is not a native zoom 
 
 ## Member 1 review and integration
 
-1. Review the new frontend PR from `codex/frontend` into `main`. PR #2 covered
-   only the earlier tests/docs, so a new PR is needed for this checker page.
+1. Review the input-limit frontend follow-up PR from `codex/frontend` into
+   `main`, linked from issue #5. PR #3 already integrated the original website.
 2. Fetch the branch and run the commands above. `CHROMIUM_BIN` may specify an
    installed Chromium-compatible browser; it is not an application dependency.
 3. Complete remaining manual checks in the browser checklist, then rehearse
@@ -65,9 +73,8 @@ The zoom-equivalent 640 CSS-pixel layout was checked; this is not a native zoom 
 4. Member 1 merges the reviewed PR. No feature changes are pushed to `main`
    directly, and no force-push or history rewrite is used.
 
-Git push works. GitHub API requests were forbidden in this environment, so
-automatic PR creation may remain unavailable. The final chat records the actual
-push SHA and PR outcome; a new-PR link is not an already-created PR.
+Git push and GitHub API access work. The follow-up PR and issue #5 are the
+coordination record; the final handoff records the actual pushed SHA and PR URL.
 
 ## GitHub coordination
 
@@ -78,24 +85,23 @@ commands, results and precise blockers, and respond to requested changes there.
 Check again before pushing or handing off. This is an active-session workflow,
 not a promise of continuous background monitoring.
 
-The visible PR #1 and #2 threads were read for this handoff. GitHub API comment
-reads were blocked by the environment network policy, so public web pages were
-used for read-only access. A draft adding `api.github.com` was saved; it requires
-review/save in environment settings and publication before future tasks inherit
-it. No comment or PR should be claimed posted until GitHub confirms the write.
+The latest issue #5 and PR #6 comments were read for this follow-up. Member 2
+acknowledged the request in issue #5 and will post the verified results and PR
+there. No comment or PR is claimed posted until GitHub confirms the write.
 
 ## README contribution notes for Member 1
 
 - The local checker page is now implemented; run `npm start` to serve it.
   There are no dependencies or build steps to install.
-- Automated validation: `npm test` (35 passing tests). Acceptance-only:
+- Automated validation: `npm test` (44 passing tests). Acceptance-only:
   `node --test tests/acceptance/*.test.js` (15 passing tests).
 - Start the server, then run `node tests/browser/verify.mjs` with Chromium
-  installed for the 20 browser checks. It creates a temporary browser profile
+  installed for the 25 browser checks. It creates a temporary browser profile
   and prints the location of screenshots/results; no project dependency is added.
 - The page accepts text, a complete HTTP/HTTPS link, or both; an expected domain
   is optional and user-supplied, not authenticated. Links remain non-clickable.
 - No warning signs does not prove safety. The website itself has not been verified.
 - Demo: `docs/demo.md`. Test evidence and limitations: `tests/browser/results.md`.
-- Update the old README's pending browser/frontend status after integration;
-  link the final frontend contribution and retain the English-heuristic limitations.
+- After integration, update the README's browser count from 20 to 25 and link
+  the input-limit frontend follow-up. The core-only benchmark and English-rule
+  limitations still apply; no claim of website verification or detection accuracy.

@@ -52,19 +52,19 @@
               <div class="field">
                 <label for="message">Paste message or ad</label>
                 <textarea id="message" rows="5" placeholder="Paste the words that made you pause…" aria-describedby="message-hint message-error" autocomplete="off" spellcheck="false"></textarea>
-                <p class="field-hint" id="message-hint">Use the original wording. Leave out personal or confidential details.</p>
+                <p class="field-hint" id="message-hint">Use the original wording. Leave out personal or confidential details. <span class="field-limit" id="message-limit"></span></p>
                 <p class="field-error" id="message-error" hidden></p>
               </div>
               <div class="field">
                 <label for="website">Website link</label>
                 <input id="website" type="text" inputmode="url" placeholder="https://…" aria-describedby="website-hint website-error" autocomplete="off" autocapitalize="none" spellcheck="false">
-                <p class="field-hint" id="website-hint">We read the link as text. We never open or fetch it.</p>
+                <p class="field-hint" id="website-hint">We read the link as text. We never open or fetch it. <span class="field-limit" id="website-limit"></span></p>
                 <p class="field-error" id="website-error" hidden></p>
               </div>
               <div class="field">
                 <label for="expected-domain">Expected official domain <span class="optional">Optional</span></label>
                 <input id="expected-domain" type="text" inputmode="url" placeholder="e.g. bank.example" aria-describedby="domain-hint domain-error" autocomplete="off" autocapitalize="none" spellcheck="false">
-                <p class="field-hint" id="domain-hint">A domain you already know. A match alone does not prove it is official.</p>
+                <p class="field-hint" id="domain-hint">A domain or complete HTTP/HTTPS URL you already know. A match alone does not prove it is official. <span class="field-limit" id="domain-limit"></span></p>
                 <p class="field-error" id="domain-error" hidden></p>
               </div>
               <p class="validation-summary" id="input-error" hidden></p>

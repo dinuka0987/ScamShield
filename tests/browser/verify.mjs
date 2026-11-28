@@ -6,6 +6,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { INPUT_LIMITS } from '../../src/analysis/analyze.js';
 
 const base = process.env.SCAMSHIELD_URL ?? 'http://127.0.0.1:3000/';
 assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(new URL(base).hostname), 'Use a local test server');
@@ -70,6 +71,13 @@ async function check(input) {
   await fill(input);
   await evaluate("document.querySelector('#check-button').click()");
   return state();
+}
+
+// Native browser insertion exercises actual control length behavior; assigning
+// .value alone would not detect accidental maxlength clipping of pasted input.
+async function insertText(id, text) {
+  await evaluate(`document.getElementById(${JSON.stringify(id)}).focus()`);
+  await send('Input.insertText', { text });
 }
 
 function state() {
@@ -220,6 +228,105 @@ try {
     const result = await check({ text: 'Please send your OTP now.', expectedDomain: '*.bank.example' });
     assert.equal(result.level, 'strong');
     assert.equal(await evaluate("document.querySelector('#expected-domain').getAttribute('aria-invalid')"), 'true');
+  });
+  await test('visible size hints use shared limits and controls preserve oversized input', async () => {
+    for (const [field, id, hintId] of [
+      ['text', 'message', 'message-limit'],
+      ['url', 'website', 'website-limit'],
+      ['expectedDomain', 'expected-domain', 'domain-limit'],
+    ]) {
+      const hint = await evaluate(`(() => {
+        const field = document.getElementById(${JSON.stringify(id)});
+        const hint = document.getElementById(${JSON.stringify(hintId)});
+        return {
+          text: hint.textContent,
+          visible: hint.getBoundingClientRect().height > 0,
+          described: field.getAttribute('aria-describedby').split(' ').some(id => document.getElementById(id)?.contains(hint)),
+          clipped: field.hasAttribute('maxlength'),
+        };
+      })()`);
+      assert.ok(hint.visible && hint.described);
+      assert.ok(hint.text.includes(INPUT_LIMITS[field].toLocaleString('en-US')));
+      assert.match(hint.text, /emoji.*more than one character/);
+      assert.equal(hint.clipped, false);
+    }
+    assert.match(await evaluate("document.querySelector('#domain-hint').textContent"), /complete HTTP\/HTTPS URL/);
+  });
+  await test('oversized text: native insertion preserves UTF-16 units and suppresses the verdict', async () => {
+    const text = '😀'.repeat(INPUT_LIMITS.text / 2) + 'x';
+    assert.equal(text.length, INPUT_LIMITS.text + 1);
+    await fill();
+    await insertText('message', text);
+    await evaluate("document.querySelector('#check-button').click()");
+    const result = await state();
+    assert.equal(result.values[0], text);
+    assert.equal(result.level, null);
+    assert.deepEqual(result.evidence, []);
+    assert.match(result.result, /Check your input/);
+    assert.match(await evaluate("document.querySelector('#message-error').textContent"), /20,000/);
+    assert.equal(await evaluate("document.querySelector('#message').getAttribute('aria-invalid')"), 'true');
+    assert.equal(result.focus, 'message');
+    assert.match(result.announcement, /Check your input.*2 input issues/);
+  });
+  await test('oversized URL and expected domain: both errors coexist with valid text findings', async () => {
+    const url = 'https://bank.example/' + 'a'.repeat(INPUT_LIMITS.url + 1 - 'https://bank.example/'.length);
+    const domain = 'https://bank.example/' + 'b'.repeat(INPUT_LIMITS.expectedDomain + 1 - 'https://bank.example/'.length);
+    await fill({ text: 'Please send your OTP now.' });
+    await insertText('website', url);
+    await insertText('expected-domain', domain);
+    await evaluate("document.querySelector('#check-button').click()");
+    const result = await state();
+    assert.deepEqual(result.values, ['Please send your OTP now.', url, domain]);
+    assert.equal(result.level, 'strong');
+    assert.ok(result.evidence.includes('send your OTP'));
+    assert.deepEqual(result.hostnames, []);
+    for (const id of ['website', 'expected-domain']) {
+      assert.equal(await evaluate(`document.getElementById('${id}').getAttribute('aria-invalid')`), 'true');
+    }
+    for (const id of ['website-error', 'domain-error']) {
+      assert.match(await evaluate(`document.getElementById('${id}').textContent`), /2,048/);
+    }
+    assert.equal(result.errors.length, 2);
+    assert.equal(result.focus, 'website');
+    assert.match(result.announcement, /Strong warning signs.*2 input issues/);
+    await screenshot('limit-errors-desktop.png');
+  });
+  await test('oversized text with a valid URL: keep the entire text and analyze only the companion URL', async () => {
+    const prefix = 'Send your OTP ';
+    const text = prefix + 'x'.repeat(INPUT_LIMITS.text + 1 - prefix.length);
+    const url = 'https://bank.example.evil.example/login';
+    await fill({ url, expectedDomain: 'bank.example' });
+    await insertText('message', text);
+    await evaluate("document.querySelector('#check-button').click()");
+    const result = await state();
+    assert.equal(result.values[0], text);
+    assert.equal(result.level, 'review');
+    assert.deepEqual(result.hostnames, ['bank.example.evil.example']);
+    assert.deepEqual(result.evidence, [url]);
+    assert.equal(result.errors.length, 1);
+    assert.match(result.errors[0], /20,000/);
+    assert.equal(result.focus, 'message');
+  });
+  await test('exact text, URL and expected-domain URL boundaries are accepted in full', async () => {
+    const ending = 'Send your OTP';
+    const text = ' '.repeat(INPUT_LIMITS.text - ending.length) + ending;
+    const prefix = 'https://bank.example/';
+    const url = prefix + 'a'.repeat(INPUT_LIMITS.url - prefix.length);
+    const domain = prefix + 'b'.repeat(INPUT_LIMITS.expectedDomain - prefix.length);
+    await fill();
+    await insertText('message', text);
+    await insertText('website', url);
+    await insertText('expected-domain', domain);
+    await evaluate("document.querySelector('#check-button').click()");
+    const result = await state();
+    assert.deepEqual(result.values, [text, url, domain]);
+    assert.deepEqual(result.errors, []);
+    assert.equal(result.level, 'strong');
+    assert.ok(result.evidence.includes(ending));
+    assert.deepEqual(result.hostnames, ['bank.example']);
+    assert.ok(result.result.includes(url));
+    assert.match(result.result, /Matches the domain you entered/);
+    assert.equal(await evaluate("document.querySelectorAll('[aria-invalid=true]').length"), 0);
   });
   await test('all three examples replace fields and wait for Check', async () => {
     const examples = {

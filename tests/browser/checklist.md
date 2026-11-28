@@ -1,6 +1,6 @@
 # Browser verification checklist
 
-Status: **20 automated Chromium browser checks passed** on 2026-11-28.
+Status: **25 automated Chromium browser checks passed** on 2026-11-28.
 The real website and analyzer were used. Run `node tests/browser/verify.mjs`
 with `npm start` running. Detailed evidence and limits: `results.md`.
 Screen-reader speech, physical devices, native zoom controls, Safari and
@@ -36,6 +36,20 @@ Firefox remain **NOT RUN**.
 | Check message, then ordinary library notification | New results replace old evidence completely | PASS (automated Chromium) |
 | Use Clear after results and after validation errors | Every field, result, error, hostname and old evidence removed | PASS (automated Chromium) |
 | Enter `<img src=x onerror=alert(1)> Please send your OTP now.` | Literal text if included in evidence; no inserted image or script execution | PASS (automated Chromium) |
+
+## Input limits (issue #5)
+
+| Action | Expected observable result | Actual |
+| --- | --- | --- |
+| Read each field hint | Shared limits: 20,000 text units; 2,048 for URL and expected domain; some symbols count as multiple characters; expected domain accepts a complete HTTP/HTTPS URL | PASS (automated Chromium) |
+| Insert oversized text, including emoji, through native browser text insertion | Entire 20,001-unit value retained, field error and no concern badge; field focus and live validation announcement | PASS (automated Chromium) |
+| Insert oversized URL and expected domain with valid OTP request | Each entire 2,049-unit value retained; both errors and valid strong finding visible | PASS (automated Chromium) |
+| Insert oversized text plus valid deceptive URL | Text retained and rejected in full; valid companion URL reviewed with exact evidence | PASS (automated Chromium) |
+| Insert exact 20,000/2,048/2,048-unit boundaries, using a complete URL for expected domain | All values accepted without clipping or issues; last text evidence and domain comparison shown | PASS (automated Chromium) |
+
+The automated insertion uses Chromium's native input event path, not an OS
+clipboard paste. No maxlength is set; there is no trimming or truncation of inputs.
+Lengths follow String.length (UTF-16), including whitespace, as defined in CONTRACTS.md.
 
 ## Accessibility, layout, privacy
 
