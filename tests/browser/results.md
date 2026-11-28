@@ -1,6 +1,46 @@
 # Browser verification results
 
-## Homepage-first navigation — current run
+## Homepage-matched checker theme — current run
+
+On 28 November 2026, the user requested only visual changes to make the
+checker match the homepage: font treatment, colors, animation and buttons.
+Starting from main `f00755455e16cd24ca5b4f440cdb5bef8142db6e`, the checker
+now uses the homepage's navy background, blue/cyan/violet tokens, system font,
+ring wordmark and gradient pill CTA. The input modes, example buttons,
+OCR controls, fields, evidence and next-step cards use the same visual family.
+Strong/review/low labels retain their distinct semantic colors.
+
+Decorative grid/particles, entry reveals and the empty-state shield animate
+only transform/opacity. Reduced motion disables animations and transitions;
+forced colors hides decoration and preserves visible controls. No application
+JavaScript, analyzer, copy, contract, routes, dependencies or homepage source
+was changed. The screenshot helper now waits for finite page-entry/hover
+effects while ignoring ambient loops, so captures show the completed UI.
+
+Validation on Node.js v24.22.3 / Chromium 156.0.8078.79:
+
+- `npm test`: **92 passed, 0 failed, 0 skipped**.
+- `npm run build` and `npm run build:pages`: passed.
+- Complete Chromium suite on the Node server: **38 passed**, including
+  text/email results, validation, keyboard access, contrast, five PC sizes,
+  mobile overflow, real PNG/JPEG/WebP OCR, cancellation and privacy checks.
+- The same suite on generated output under `/ScamShield/`: **38 passed**.
+- Eight targeted visual checks passed: exact homepage/checker palette and
+  font-family comparison; heading/ring/pill styling; transform/opacity-only
+  running animations; both CTA endpoint contrast ratios (**7.74:1, 6.46:1**);
+  hover lift/glow without overflow; distinct concern colors; reduced motion;
+  forced-color control visibility.
+
+Node artifacts: `/tmp/scamshield-evidence-vQQl0c`.
+Pages-prefix artifacts: `/tmp/scamshield-evidence-9r3sYK`.
+Inspected desktop empty/result, homepage reference and mobile result captures:
+`/workspace/scamshield-ui-preview/`. Targeted observations are recorded in
+`theme-audit.json` in that directory. These are local, temporary artifacts.
+No deployment was performed for this visual follow-up. Manual screen-reader
+speech, native zoom, physical devices, Firefox and Safari remain untested.
+Earlier runs below are historical.
+
+## Homepage-first navigation baseline
 
 The user requested opening the homepage first, then navigating to the checker.
 The development server now serves home at `/` (and `/index.html`) and the

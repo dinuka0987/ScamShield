@@ -118,7 +118,10 @@ async function key(key, code, virtualKey) {
 }
 
 async function screenshot(name, viewportOnly = false) {
-  await delay(180); // Let the 150ms control-color transition finish before capture.
+  // Wait for page-entry and hover effects, without waiting on ambient loops.
+  await evaluate(`Promise.all(document.getAnimations()
+    .filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity)
+    .map(animation => animation.finished.catch(() => {})))`);
   const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: !viewportOnly });
   await writeFile(join(artifacts, name), Buffer.from(data, 'base64'));
 }

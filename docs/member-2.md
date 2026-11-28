@@ -1,5 +1,28 @@
 # Member 2 handoff
 
+## Current checker theme alignment
+
+The user requested matching the checker to the homepage's fonts, colors,
+animations and buttons only. Based on main `f007554`, `index.html` and
+`styles/main.css` now share the homepage's navy/blue/cyan/violet palette,
+system typography, ring branding and gradient pill CTA style. Mode selectors,
+example/Clear/OCR buttons, fields and result cards follow the same styling.
+The compact copy and distinct strong/review/low colors are preserved.
+
+Grid/particle motion, entry reveals, empty-shield float and button shimmer use
+transform/opacity. Reduced-motion and forced-colors fallbacks were checked.
+Application logic, OCR assets, analyzer, contract, routes, homepage source and
+shared setup remain unchanged. The browser screenshot helper waits for finite
+animations to finish without waiting on ambient loops.
+
+Validation: **92 automated tests**, **38 browser checks** on the Node server
+and **38** on generated Pages output under `/ScamShield/`, plus eight targeted
+theme/motion/contrast observations. Both build commands passed. Desktop/mobile
+captures were inspected; evidence and remaining manual limits are recorded at
+the top of `tests/browser/results.md`. No dependencies or deployment changes.
+Member 1 reviews and integrates the frontend PR; this branch does not update
+`main` or the Pages deployment directly.
+
 ## Current homepage-first flow
 
 The user requested `/` to open home first. The CTA now opens `/fraud-checker`,
