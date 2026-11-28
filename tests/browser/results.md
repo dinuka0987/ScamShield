@@ -1,6 +1,55 @@
 # Browser verification results
 
-## Integrated OCR/email and conflict resolution — latest run
+## Homepage-first navigation — current run
+
+The user requested opening the homepage first, then navigating to the checker.
+The development server now serves home at `/` (and `/index.html`) and the
+checker at `/fraud-checker`, including its trailing-slash/index aliases. The
+homepage CTA points to that checker route; its brand link returns to `/`.
+Static builds publish home as `dist/index.html` and the checker as
+`dist/fraud-checker/index.html`, preserving one source for each page.
+
+The routing work from `67cec38` was integrated with Member 1's compact-copy
+cleanup from main `521d555`. All **91 automated tests** passed, including
+updated development-server page fixtures and static page-output checks.
+The complete **38-check Chromium suite** passed against both the Node server
+(port 4176) and static output (port 4182). Its new initial test actually opens
+home, clicks to the checker, returns home through the logo, and opens the
+checker again before running all existing text/email/OCR/privacy checks.
+
+Cancel may close a worker while DevTools monitoring attaches. The harness now
+ignores a closed-session protocol error only when the exact target is confirmed
+gone; application exceptions and all privacy assertions remain enforced. The
+static suite passed after this harness correction. Seven separate homepage
+layout/menu/contrast/reduced-motion checks also passed with the new CTA path.
+Node.js v24.22.3 / Chromium 156.0.8078.79; no deployment was performed.
+
+Node artifacts: `/tmp/scamshield-evidence-aH1AS3`.
+Static artifacts: `/tmp/scamshield-evidence-EkT9Lm`.
+The earlier evidence below is historical; remaining manual checks still apply.
+
+## Compact checker copy baseline
+
+On 28 November 2026, the user requested removing repeated instructions and
+technical helper text from the checker. The text/URL/domain hint paragraphs,
+character-limit notes, extra introductory copy and lower principles text were
+removed. Image/email directions and routine recognition messages were shortened.
+Field labels, accessible error associations, conditional validation, exact
+result evidence, explanations and explicit OCR review/check remain available.
+
+`npm test` passed **91 tests** on Node.js v24.22.3. After `npm run build`,
+`SCAMSHIELD_URL=http://127.0.0.1:4184/ node tests/browser/verify.mjs` passed
+**37 checks** on Chromium 156.0.8078.79. Existing expectations were updated for
+the requested copy change. Input bounds, full-value preservation, conditional
+errors, keyboard access, contrast, mobile layout, real PNG/JPEG/WebP recognition,
+Cancel/Clear, network/storage monitoring and reload checks passed.
+
+Desktop and mobile captures in `/tmp/scamshield-evidence-mJRcIK` were inspected.
+These temporary artifacts may not persist. Earlier sections below record the
+previous interface and its baseline measurements; persistent size hints are no
+longer part of the current layout. The remaining manual coverage limits apply.
+
+## Integrated OCR/email and conflict resolution baseline
 
 On 2026-11-28, the candidate merging frontend `c63b3b8` with reviewed main
 `bbb4b3a` passed **91 automated tests, 37 checker/OCR browser checks and
@@ -28,6 +77,7 @@ Checker/OCR artifacts: `/tmp/scamshield-evidence-hvqoe6`.
 Homepage artifacts: `/tmp/scamshield-evidence-pEYtd7`.
 These are temporary local test artifacts. Existing manual browser/device
 limitations below remain; no Vercel deployment was performed.
+
 
 ## PC layout baseline
 
