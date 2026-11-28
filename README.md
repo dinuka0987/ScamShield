@@ -20,6 +20,8 @@ npm start
 
 Run just the independent acceptance tests with `node --test tests/acceptance/*.test.js`.
 
+Run the core performance measurements with `node scripts/benchmark.js`. This uses fictional inputs and prints the runtime, CPU model, median, and 95th-percentile times.
+
 The development server serves the website at `http://127.0.0.1:3000/`. Open that address in a browser on the same machine. No dependency installation or build step is required. `PORT=4173 npm start` selects a different port.
 
 For browser verification, keep `npm start` running in one terminal, then run this in another terminal with Chromium installed.
@@ -36,6 +38,8 @@ The analyzer's callable interface and result fields are in [CONTRACTS.md](CONTRA
 
 Paste the original message or ad wording, a complete link, or both. Leave out personal and confidential details. Enter an expected domain only when you already know it independently. Click Check for warning signs to see the evidence, explanation, and next step. Clear removes the inputs and results.
 
+Message/ad text accepts up to 20,000 characters. The URL and expected-domain fields each accept up to 2,048. Limits use JavaScript/HTML string-length units (UTF-16), including surrounding whitespace. Shorten a field when its size error appears. Accepted companion fields are still checked. The core validates field sizes before parsing and preserves the original evidence from accepted input.
+
 The Message, Website, and Advertisement buttons load fictional examples for you to check. The [demo guide](docs/demo.md) walks through all three.
 
 ## Privacy and limitations
@@ -48,11 +52,24 @@ The rules are English-language heuristics and can miss scams or flag legitimate 
 
 ## Verification
 
-- On 28 November 2026, Member 1 independently verified frontend candidate `cef8f7c3e23cc33f2f4d87906fac48de0fc5e3c7`, now merged through PR #3. `npm test` passed 35 tests on Node.js v24.22.3, including 20 core and 15 independent acceptance tests, with zero failures or skipped tests.
+- On 28 November 2026, `npm test` passed 44 tests on Node.js v24.22.3, including 29 core tests and 15 independent acceptance tests, with zero failures or skipped tests. The core cases include exact size boundaries, oversized fields, valid companion input, and whitespace-heavy messages.
 - With `npm start` running, `node tests/browser/verify.mjs` passed all 20 browser checks on Chromium 156.0.8078.79. These exercised the real interface, examples, field errors, Clear, keyboard actions, accessibility names, contrast, responsive layout, literal markup, network activity, storage, and reload.
 - Desktop and mobile screenshots were inspected. The page wrapped long evidence at widths of 320, 375, 768, and 1280 CSS pixels, plus a zoom-equivalent width of 640 CSS pixels.
 - Manual screen-reader speech, native browser zoom controls, physical devices, Firefox, and Safari remain untested. The [browser checklist](tests/browser/checklist.md) and [browser results](tests/browser/results.md) describe the coverage and remaining manual checks.
 - The development server serves application assets and rejects requests for repository metadata and server-side files.
+
+The following core measurements used Node.js v24.22.3 on Linux x64 with an AMD EPYC 9V74, using 20 warm-up runs and 100 measured samples per case.
+
+| Fictional input | Length | Median ms | 95th percentile ms |
+| --- | --- | --- | --- |
+| Typical credential request | 56 | 0.018 | 0.165 |
+| Ordinary message at the limit | 20,000 | 2.541 | 3.242 |
+| Repeated links at the limit | 20,000 | 4.906 | 5.961 |
+| Repeated credential requests at the limit | 20,000 | 5.280 | 6.132 |
+| Whitespace-padded message at the limit | 20,000 | 0.322 | 0.427 |
+| Oversized message | 1,000,000 | 0.006 | 0.006 |
+
+These measurements cover the synchronous analyzer on the recorded cloud machine. Browser rendering and other devices require their own measurements.
 
 ## Team
 

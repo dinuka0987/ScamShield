@@ -6,7 +6,8 @@ const paymentRequest = /\b(?:pay|send|transfer|wire|deposit)\s+(?:(?:us|me|them)
 const paymentDeadline = /\b(?:pay|send|transfer|wire|deposit)\b.{0,90}?\s((?:right\s+)?now)\b/gi;
 const protectivePrefix = /\b(?:never(?:\s+ever)?|(?:do|does|did|should|must|will|can)\s+not|(?:do|does|did|should|must|wo|ca)n['’]t|(?:not|no\s+need|required\s+not)\s+to|avoid|refrain\s+from|without|no)(?:\s+(?:\w+['’]?\w*)){0,7}\s*$/i;
 const protectiveEnding = /^\s+(?:with|to)\s+(?:no\s+one|nobody)\b/i;
-const clauseBreak = /[!?;:\r\n]+|(?<!\bRs)(?:(?<!\d)\.|\.(?!\d))|,(?!\d)\s*|\s+(?:but|however|yet|instead|then|whereas)\s+|\s+and\s+(?=please\b)/gi;
+// Start at a whitespace run's first character to avoid retrying its full length.
+const clauseBreak = /[!?;:\r\n]+|(?<!\bRs)(?:(?<!\d)\.|\.(?!\d))|,(?!\d)\s*|(?<!\s)\s+(?:but|however|yet|instead|then|whereas)\s+|(?<!\s)\s+and\s+(?=please\b)/gi;
 
 function affirmativeMatches(text, pattern) {
   return [...text.matchAll(pattern)].filter(match => {

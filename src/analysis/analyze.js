@@ -2,6 +2,12 @@ import { inspectUrls } from './urls.js';
 import { inspectText } from './text.js';
 
 const fields = ['text', 'url', 'expectedDomain'];
+export const INPUT_LIMITS = Object.freeze({
+  text: 20_000,
+  url: 2_048,
+  expectedDomain: 2_048,
+});
+
 const steps = {
   credential: "Use the institution's official app or contact it through a channel you already know.",
   offer: 'Verify the offer or payment request independently before paying.',
@@ -23,6 +29,13 @@ export function analyze(input = {}) {
     values[field] = typeof value === 'string' ? value : '';
     if (value !== undefined && typeof value !== 'string') {
       inputIssues.push({ field, message: 'Enter a text value for this field.' });
+    }
+    if (values[field].length > INPUT_LIMITS[field]) {
+      values[field] = '';
+      inputIssues.push({
+        field,
+        message: 'Shorten this field to ' + INPUT_LIMITS[field].toLocaleString('en-US') + ' characters or fewer, then check again.',
+      });
     }
   }
 
