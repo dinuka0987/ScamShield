@@ -53,7 +53,7 @@ The rules are English-language heuristics and can miss scams or flag legitimate 
 ## Verification
 
 - On 28 November 2026, `npm test` passed 44 tests on Node.js v24.22.3, including 29 core tests and 15 independent acceptance tests, with zero failures or skipped tests. The core cases include exact size boundaries, oversized fields, valid companion input, and whitespace-heavy messages.
-- With `npm start` running, `node tests/browser/verify.mjs` passed all 20 browser checks on Chromium 156.0.8078.79. These exercised the real interface, examples, field errors, Clear, keyboard actions, accessibility names, contrast, responsive layout, literal markup, network activity, storage, and reload.
+- With `npm start` running, `node tests/browser/verify.mjs` passed all 25 permanent browser checks on Chromium 156.0.8078.79. These exercised the real interface, shared limit hints, oversized input, accepted boundaries, valid companion fields, examples, Clear, keyboard actions, accessibility names, contrast, responsive layout, literal markup, network activity, storage, and reload.
 - Desktop and mobile screenshots were inspected. The page wrapped long evidence at widths of 320, 375, 768, and 1280 CSS pixels, plus a zoom-equivalent width of 640 CSS pixels.
 - Manual screen-reader speech, native browser zoom controls, physical devices, Firefox, and Safari remain untested. The [browser checklist](tests/browser/checklist.md) and [browser results](tests/browser/results.md) describe the coverage and remaining manual checks.
 - The development server serves application assets and rejects requests for repository metadata and server-side files.
@@ -74,7 +74,7 @@ These measurements cover the synchronous analyzer on the recorded cloud machine.
 ## Team
 
 - Member 1 handles setup, core analysis, core tests, the README, and integration. [Core implementation](https://github.com/dinuka0987/ScamShield/commit/ec3831ceb5650ec6ec0fb0855535b6b4c3e1a5ce)
-- Member 2 handles the browser interface, browser and acceptance tests, and the demo. [Acceptance tests and documentation](https://github.com/dinuka0987/ScamShield/pull/2) · [Frontend implementation](https://github.com/dinuka0987/ScamShield/pull/3)
+- Member 2 handles the browser interface, browser and acceptance tests, and the demo. [Acceptance tests and documentation](https://github.com/dinuka0987/ScamShield/pull/2) · [Frontend implementation](https://github.com/dinuka0987/ScamShield/pull/3) · [Shared limit hints and browser coverage](https://github.com/dinuka0987/ScamShield/pull/7)
 
 Both members use their own Codex chats and coordinate through GitHub PR discussions. The designated integrator reviews and tests the combined app before merging with individual commits preserved.
 
