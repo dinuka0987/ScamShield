@@ -19,7 +19,7 @@ function withoutRootDot(hostname) {
   return hostname.replace(/\.$/, '');
 }
 
-function parseExpectedDomain(value) {
+export function parseExpectedDomain(value) {
   if (!value) return null;
   const isUrl = /^https?:/i.test(value);
   if (!isUrl && /[/:?#@%\\]/u.test(value)) return null;

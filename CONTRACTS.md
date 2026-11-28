@@ -58,3 +58,33 @@ issue suppresses a verdict in the UI as specified above.
 
 These bounds also apply to whitespace around a submitted field. Extracted
 links are covered by the text-field limit.
+
+Advertisement and pasted-email checks (V1-compatible)
+
+OCR is a browser input step, not part of analyze. Pass the reviewed/edited
+recognized string through text; it receives the same 20,000-unit bound and
+exact-evidence guarantees as manually pasted text. No image bytes reach core.
+
+Additional offer signals are conservative English-language rules:
+- Integer 90–100% off/discount or save/get percentage claims: review.
+- Explicit prize/lottery/winner claims: review; a combined affirmative claim
+  fee raises strong. Routine selection/game notifications are not prize claims.
+- Guaranteed/risk-free return or rapid money-multiplication promises: review,
+  unless an existing strong offer finding already explains the risk.
+- Payment directions or restricted contact via WhatsApp/Telegram/private
+  messaging: review. Bare phone numbers and email addresses are not risk signals.
+- Protective/negated wording is excluded using the existing contextual helper.
+
+Pasted plain-text email may begin with From:, optional Reply-To: and other
+headers followed by an empty line and message text. One unambiguous ASCII email
+address is required in a single From line for sender checks. From-domain
+mismatch with a valid user-supplied expectedDomain and unrelated Reply-To
+domains create review findings of kind url, with the exact address as evidence.
+Expected domains retain normal hostname/subdomain handling and may be complete
+HTTP/HTTPS URLs. Headers after the first empty line are body text, not identity
+metadata. Ambiguous/duplicate headers are not used to infer sender identity.
+
+This is not RFC email/MIME parsing, inbox access, SPF/DKIM/DMARC authentication,
+attachment inspection, reputation lookup, image-authenticity verification,
+or financial advice. Findings can be wrong; no signal proves an offer/sender
+genuine or fake. The input and output shapes and severity values stay V1.

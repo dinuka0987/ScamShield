@@ -9,7 +9,7 @@ const protectiveEnding = /^\s+(?:with|to)\s+(?:no\s+one|nobody)\b/i;
 // Start at a whitespace run's first character to avoid retrying its full length.
 const clauseBreak = /[!?;:\r\n]+|(?<!\bRs)(?:(?<!\d)\.|\.(?!\d))|,(?!\d)\s*|(?<!\s)\s+(?:but|however|yet|instead|then|whereas)\s+|(?<!\s)\s+and\s+(?=please\b)/gi;
 
-function affirmativeMatches(text, pattern) {
+export function affirmativeMatches(text, pattern) {
   return [...text.matchAll(pattern)].filter(match => {
     const before = text.slice(Math.max(0, match.index - 160), match.index);
     const after = text.slice(match.index + match[0].length, match.index + match[0].length + 32);

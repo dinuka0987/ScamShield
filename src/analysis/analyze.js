@@ -1,5 +1,6 @@
-import { inspectUrls } from './urls.js';
+import { inspectUrls, parseExpectedDomain } from './urls.js';
 import { inspectText } from './text.js';
+import { inspectOffers, inspectEmailHeaders } from './communications.js';
 
 const fields = ['text', 'url', 'expectedDomain'];
 export const INPUT_LIMITS = Object.freeze({
@@ -41,10 +42,13 @@ export function analyze(input = {}) {
 
   const urlResult = inspectUrls(values);
   const textFindings = inspectText(urlResult.textWithoutLinks, values.text);
+  const offerFindings = inspectOffers(urlResult.textWithoutLinks, values.text,
+    textFindings.some(finding => finding.kind === 'offer' && finding.severity === 'strong'));
+  const emailFindings = inspectEmailHeaders(values.text, parseExpectedDomain(values.expectedDomain.trim()));
   inputIssues.push(...urlResult.inputIssues);
 
   const uniqueFindings = new Map();
-  for (const finding of [...textFindings, ...urlResult.findings]) {
+  for (const finding of [...textFindings, ...offerFindings, ...emailFindings, ...urlResult.findings]) {
     const key = JSON.stringify([finding.id, finding.evidence]);
     if (!uniqueFindings.has(key)) uniqueFindings.set(key, finding);
   }
