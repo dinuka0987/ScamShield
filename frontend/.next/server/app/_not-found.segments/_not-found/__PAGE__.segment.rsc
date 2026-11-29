@@ -1,0 +1,33 @@
+1:"/_next/static/chunks/3qfy96eoyh-ek.js"
+2:"LoadingBoundaryProvider"
+3:I[39756,["$1"],"$2"]
+4:"$Sreact.fragment"
+5:I[39756,["$1"],"default"]
+6:"/_next/static/chunks/0j8fydsr-kp6h.js"
+7:I[73621,["$1","$6"],"default"]
+8:I[37457,["$1"],"default"]
+9:"/_next/static/chunks/3zt_16xndew4w.js"
+a:I[22016,["$1","$9"],""]
+11:I[97367,["$1"],"OutletBoundary"]
+12:"$Sreact.suspense"
+15:"ViewportBoundary"
+16:I[97367,["$1"],"$15"]
+17:"MetadataBoundary"
+18:I[97367,["$1"],"$17"]
+19:I[27201,["$1"],"IconMark"]
+:HL["/_next/static/chunks/0vky7ez1anq2e.css","style"]
+c:X
+f:X
+f:C
+10:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$4","c",{"children":[["$","main",null,{"className":"standalone","children":[["$","h1",null,{"children":"Page not found"}],["$","$La",null,{"href":"/","children":"Return to GUARDIFY"}]]}],[["$","script","script-0",{"src":"/_next/static/chunks/3zt_16xndew4w.js","async":true}]],["$","$L11",null,{"children":["$","$12",null,{"name":"Next.MetadataOutlet","children":"$@13"}]}]]}],"p":"$@14","v":null,"s":"$c"}}]]
+d:[["children",{"s":"/_not-found","h":96,"d":{"r":["$","$4","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}]}]]}],"p":"$@e","v":"$f","s":"$c"},"c":"$Q10"}]]
+0:{"t":{"t":{"s":"","h":84,"d":{"r":["$","$L3",null,{"loading":[["$","div","l",{"className":"standalone","role":"status","aria-label":"Loading page","children":[["$","div",null,{"className":"skeleton"}],["$","div",null,{"className":"skeleton"}],["$","div",null,{"className":"skeleton"}],"Loading GUARDIFY…"]}],[],null],"children":["$","$4","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0vky7ez1anq2e.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/3qfy96eoyh-ek.js","async":true}]],["$","html",null,{"lang":"en","className":"ERAgPG_variable","suppressHydrationWarning":true,"children":["$","body",null,{"children":["$","$L5",null,{"parallelRouterKey":"children","error":"$7","errorStyles":[],"errorScripts":[["$","script","script-0",{"src":"/_next/static/chunks/0j8fydsr-kp6h.js","async":true}]],"template":["$","$L8",null,{}],"notFound":[["$","main",null,{"className":"standalone","children":[["$","h1",null,{"children":"Page not found"}],["$","$La",null,{"href":"/","children":"Return to GUARDIFY"}]]}],[]]}]}]}]]}]}],"p":"$@b","v":null,"s":"$c"},"c":"$Qd"},"h":{"r":["$","$4","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L16",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L18",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$12",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"GUARDIFY · Your digital second opinion"}],["$","meta","1",{"name":"description","content":"Explainable scam risk assessment, private reporting and practical digital safety training."}],["$","link","2",{"rel":"icon","href":"/icon.svg?icon.2f70n_wzmje_n.svg","sizes":"any","type":"image/svg+xml"}],["$","$L19","3",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1a","v":null,"s":"$c"}},"a":"$@1b","u":"$@1c","b":"qH7GKZOyH10DgBQXwmB3G"}
+13:null
+c:300
+1c:true
+c:C
+1b:0
+e:"$undefined"
+b:"$undefined"
+1a:"$undefined"
+14:"$undefined"

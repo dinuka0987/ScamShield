@@ -1,0 +1,26 @@
+/* [project]/frontend/app/manrope_51dac907.module.css [app-client] (css) */
+@font-face {
+  font-family: manrope;
+  src: url("../media/manrope-s.p.3rjk17h6oms_8.ttf") format("truetype");
+  font-display: swap;
+  font-weight: 400 800;
+}
+
+@font-face {
+  font-family: manrope Fallback;
+  src: local(Arial);
+  ascent-override: 106.45%;
+  descent-override: 29.96%;
+  line-gap-override: 0.0%;
+  size-adjust: 100.14%;
+}
+
+.manrope_51dac907-module__ERAgPG__className {
+  font-family: manrope, manrope Fallback;
+}
+
+.manrope_51dac907-module__ERAgPG__variable {
+  --font-guardify: "manrope", "manrope Fallback";
+}
+
+/*# sourceMappingURL=frontend_app_manrope_51dac907_module_css_1igg3k2-ikub5._.single.css.map*/

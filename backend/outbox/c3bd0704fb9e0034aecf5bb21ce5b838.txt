@@ -1,0 +1,6 @@
+To: new-1795941672285@example.com
+Subject: ScamShield email verification
+
+Open this one-hour link to continue:
+http://127.0.0.1:3011/verify-email#token=KRVYkHBvhQcK5T-MFb1cNwd7Sl6lz_u1-yhH44G1B2U
+If you did not request this, ignore this message.

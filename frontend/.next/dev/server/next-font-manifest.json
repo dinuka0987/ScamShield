@@ -1,0 +1,13 @@
+{
+  "app": {
+    "[project]/frontend/app/[...path]/page": [
+      "static/media/manrope-s.p.3rjk17h6oms_8.ttf"
+    ],
+    "[project]/frontend/app/page": [
+      "static/media/manrope-s.p.3rjk17h6oms_8.ttf"
+    ]
+  },
+  "appUsingSizeAdjust": true,
+  "pages": {},
+  "pagesUsingSizeAdjust": false
+}

@@ -1,0 +1,3 @@
+module.exports=[37185,a=>{"use strict";let b=(0,a.i(11857).registerClientReference)(function(){throw Error("Attempted to call the default export of [project]/frontend/app/error.tsx from the server, but it's on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.")},"[project]/frontend/app/error.tsx","default");a.s(["default",0,b])},26253,a=>{"use strict";var b=a.i(37185);a.n(b)},3898,function(a){a.n(a.i(26253))},11857,(a,b,c)=>{"use strict";b.exports=a.r(24951).vendored["react-rsc"].ReactServerDOMTurbopackServer}];
+
+//# sourceMappingURL=_1ywmbrq2gxw0n._.js.map

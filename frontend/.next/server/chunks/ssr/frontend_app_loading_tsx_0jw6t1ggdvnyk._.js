@@ -1,0 +1,3 @@
+module.exports=[64882,a=>{"use strict";var b=a.i(7997);a.s(["default",0,function(){return(0,b.jsxs)("div",{className:"standalone",role:"status","aria-label":"Loading page",children:[(0,b.jsx)("div",{className:"skeleton"}),(0,b.jsx)("div",{className:"skeleton"}),(0,b.jsx)("div",{className:"skeleton"}),"Loading GUARDIFY…"]})}])},13943,function(a){a.n(a.i(64882))}];
+
+//# sourceMappingURL=frontend_app_loading_tsx_0jw6t1ggdvnyk._.js.map

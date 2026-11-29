@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 4, "column": 0}, "map": {"version":3,"sources":["file:///C:/Users/Dinuka/Documents/GitHub/ScamShield/frontend/app/error.tsx"],"sourcesContent":["\"use client\";\r\nexport default function ErrorPage({ reset }: { reset: () => void }) {\r\n  return (\r\n    <main className=\"standalone\">\r\n      <h1>Something went wrong</h1>\r\n      <p>Your request could not be completed.</p>\r\n      <button onClick={reset}>Try again</button>\r\n    </main>\r\n  );\r\n}\r\n"],"names":["ErrorPage","reset","className","onClick"],"mappings":";;;;;AAAA;;AACe,SAASA,UAAU,EAAEC,KAAK,EAAyB;IAChE,qBACE,8OAAC;QAAKC,WAAU;;0BACd,8OAAC;0BAAG;;;;;;0BACJ,8OAAC;0BAAE;;;;;;0BACH,8OAAC;gBAAOC,SAASF;0BAAO;;;;;;;;;;;;AAG9B"}},
+    {"offset": {"line": 48, "column": 0}, "map": {"version":3,"sources":["file:///C:/Users/Dinuka/Documents/GitHub/ScamShield/node_modules/next/src/server/route-modules/app-page/vendored/ssr/react-jsx-dev-runtime.ts"],"sourcesContent":["module.exports = (\n  require('../../module.compiled') as typeof import('../../module.compiled')\n).vendored['react-ssr']!.ReactJsxDevRuntime\n"],"names":["module","exports","require","vendored","ReactJsxDevRuntime"],"mappings":"AAAAA,OAAOC,OAAO,GACZC,QAAQ,4HACRC,QAAQ,CAAC,YAAY,CAAEC,kBAAkB","ignoreList":[0]}}]
+}

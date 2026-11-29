@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 4, "column": 0}, "map": {"version":3,"sources":["file:///C:/Users/Dinuka/Documents/GitHub/ScamShield/frontend/app/loading.tsx"],"sourcesContent":["export default function Loading() {\r\n  return (\r\n    <div className=\"standalone\" role=\"status\" aria-label=\"Loading page\">\r\n      <div className=\"skeleton\" />\r\n      <div className=\"skeleton\" />\r\n      <div className=\"skeleton\" />\r\n      Loading GUARDIFY…\r\n    </div>\r\n  );\r\n}\r\n"],"names":["Loading","className","role"],"mappings":";;;;;;AAAe,SAASA;IACtB,qBACE,8OAAC;QAAIC,WAAU;QAAaC,MAAK;QAAS,cAAW;;0BACnD,8OAAC;gBAAID,WAAU;;;;;;0BACf,8OAAC;gBAAIA,WAAU;;;;;;0BACf,8OAAC;gBAAIA,WAAU;;;;;;YAAa;;;;;;;AAIlC"}}]
+}
