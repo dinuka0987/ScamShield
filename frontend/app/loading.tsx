@@ -4,7 +4,7 @@ export default function Loading() {
       <div className="skeleton" />
       <div className="skeleton" />
       <div className="skeleton" />
-      Loading ScamShield…
+      Loading GUARDIFY…
     </div>
   );
 }

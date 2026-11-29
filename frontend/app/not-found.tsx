@@ -3,7 +3,7 @@ export default function NotFound() {
   return (
     <main className="standalone">
       <h1>Page not found</h1>
-      <Link href="/">Return to ScamShield</Link>
+      <Link href="/">Return to GUARDIFY</Link>
     </main>
   );
 }

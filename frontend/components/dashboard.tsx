@@ -50,7 +50,17 @@ export function MetricsChart({ data }: { data: Record<string, number> }) {
               color: "var(--text)",
             }}
           />
-          <Bar dataKey="count" fill="#22d3b0" radius={[4, 4, 0, 0]} />
+          <defs>
+            <linearGradient id="guardify-chart" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#1be4e8" />
+              <stop offset="1" stopColor="#247eff" />
+            </linearGradient>
+          </defs>
+          <Bar
+            dataKey="count"
+            fill="url(#guardify-chart)"
+            radius={[5, 5, 0, 0]}
+          />
         </BarChart>
       </ResponsiveContainer>
     </div>

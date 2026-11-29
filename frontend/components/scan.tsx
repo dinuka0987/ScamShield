@@ -215,7 +215,7 @@ export function Result({ result }: { result: ScanResult }) {
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(
-                `ScamShield risk assessment: ${result.score}/100 (${riskLabel(result.risk_level)}). Risk assessment is not a safety guarantee. Coverage: ${result.providers.map((p) => p.name + ": " + p.status).join("; ")}.`,
+                `GUARDIFY risk assessment: ${result.score}/100 (${riskLabel(result.risk_level)}). Risk assessment is not a safety guarantee. Coverage: ${result.providers.map((p) => p.name + ": " + p.status).join("; ")}.`,
               );
               setStatus(
                 "Copied a summary without submitted content, addresses or account details.",

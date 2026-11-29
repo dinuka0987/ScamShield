@@ -18,8 +18,17 @@ test("homepage, URL check, unavailable coverage and report download", async ({
 }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /Pause. Check./ }),
+    page.getByRole("heading", { name: /Your next click/ }),
   ).toBeVisible();
+  await expect(page.getByRole("link", { name: "GUARDIFY home" })).toBeVisible();
+  await expect(
+    page.getByRole("tablist", { name: "Analysis type" }),
+  ).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
   await page
     .getByLabel("Paste a website address")
     .fill("https://paypal-account-verify.example/login");
@@ -62,6 +71,11 @@ test("authenticated history saves and deletes only explicit saves", async ({
   page,
 }) => {
   await login(page);
+  await page.screenshot({
+    path: "test-results/guardify-dashboard.png",
+    fullPage: true,
+    animations: "disabled",
+  });
   await page.goto("/check-url");
   await page.getByLabel("Paste a website address").fill("https://example.com");
   await page.getByLabel("Save this analysis", { exact: false }).check();
@@ -159,6 +173,17 @@ test("guest protected routes and responsive navigation", async ({ page }) => {
   ).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await expect(page.locator(".content-card").first()).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({
+    path: "test-results/guardify-home-mobile.png",
+    fullPage: true,
+    animations: "disabled",
+  });
   await page.getByRole("button", { name: "Open navigation" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page
@@ -211,9 +236,16 @@ test("home and message screens meet automated WCAG A/AA checks", async ({
     expect(results.violations).toEqual([]);
   }
   await page.goto("/");
+  await expect(page.locator(".content-card").first()).toBeVisible();
+  await page.screenshot({
+    path: "test-results/guardify-home-dark.png",
+    fullPage: true,
+    animations: "disabled",
+  });
   await page.getByRole("button", { name: "Use light theme" }).click();
   await page.screenshot({
     path: "test-results/home-light.png",
     fullPage: true,
+    animations: "disabled",
   });
 });

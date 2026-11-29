@@ -23,9 +23,10 @@ import {
   LogOut,
   Search,
   LockKeyhole,
-  ScanLine,
   CheckCircle2,
+  Activity,
 } from "lucide-react";
+import { Brand, ShieldVisual } from "./brand";
 import en from "@/locales/en.json";
 import si from "@/locales/si.json";
 import ta from "@/locales/ta.json";
@@ -111,15 +112,7 @@ export function Application({ path }: { path: string }) {
   function nav() {
     return (
       <>
-        <Link href="/" className="brand">
-          <span className="brand-mark">
-            <ShieldCheck size={25} />
-          </span>
-          <span>
-            ScamShield<span className="brand-ai"> AI</span>
-            <small>DIGITAL SAFETY PLATFORM</small>
-          </span>
-        </Link>
+        <Brand />
         <div className="nav-label">WORKSPACE</div>
         <nav aria-label="Main navigation">
           {navigation.map(([href, key, Icon]) => (
@@ -136,24 +129,43 @@ export function Application({ path }: { path: string }) {
         </nav>
         <div className="nav-label">YOUR ACCOUNT</div>
         <nav aria-label="Account navigation">
-          <Link href="/dashboard">
+          <Link
+            href="/dashboard"
+            aria-current={path === "/dashboard" ? "page" : undefined}
+          >
             <LayoutDashboard size={18} />
             {t.dashboard}
           </Link>
-          <Link href="/dashboard/history">
+          <Link
+            href="/dashboard/history"
+            aria-current={
+              path.startsWith("/dashboard/history") ? "page" : undefined
+            }
+          >
             <History size={18} />
             {t.history}
           </Link>
-          <Link href="/dashboard/bookmarks">
+          <Link
+            href="/dashboard/bookmarks"
+            aria-current={path === "/dashboard/bookmarks" ? "page" : undefined}
+          >
             <Bookmark size={18} />
             {t.bookmarks}
           </Link>
-          <Link href="/dashboard/settings/profile">
+          <Link
+            href="/dashboard/settings/profile"
+            aria-current={
+              path.startsWith("/dashboard/settings") ? "page" : undefined
+            }
+          >
             <Settings size={18} />
             {t.settings}
           </Link>
           {user?.role === "admin" && (
-            <Link href="/admin">
+            <Link
+              href="/admin"
+              aria-current={path.startsWith("/admin") ? "page" : undefined}
+            >
               <LockKeyhole size={18} />
               Administration
             </Link>
@@ -161,12 +173,9 @@ export function Application({ path }: { path: string }) {
         </nav>
         <div className="sidebar-bottom">
           <ShieldCheck size={24} />
-          <strong>
-            A moment to check.
-            <br />A better decision.
-          </strong>
-          <p>Stay curious. Verify independently.</p>
-          <Link href="/about">About ScamShield</Link>
+          <strong>PRIVATE BY CHOICE</strong>
+          <p>You control what you share.</p>
+          <Link href="/about">About GUARDIFY</Link>
         </div>
       </>
     );
@@ -268,13 +277,33 @@ export function Application({ path }: { path: string }) {
       </div>
     );
   return (
-    <div className="app-shell">
+    <div className={"app-shell" + (path === "/" ? " landing-shell" : "")}>
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
       <aside className="sidebar">{nav()}</aside>
       <div className="workspace">
         <header className="topbar">
+          {path === "/" && (
+            <>
+              <div className="landing-brand">
+                <Brand />
+              </div>
+              <nav className="landing-nav" aria-label="Website navigation">
+                <details className="nav-dropdown">
+                  <summary>Scam detection</summary>
+                  <div>
+                    <Link href="/check-url">Website checker</Link>
+                    <Link href="/analyze-message">Message analyzer</Link>
+                    <Link href="/analyze-image">Image analyzer</Link>
+                  </div>
+                </details>
+                <a href="#how-it-works">How it works</a>
+                <Link href="/learn">Resources</Link>
+                <Link href="/community">Community</Link>
+              </nav>
+            </>
+          )}
           <Dialog.Root open={drawer} onOpenChange={setDrawer}>
             <Dialog.Trigger asChild>
               <Button
@@ -335,8 +364,8 @@ export function Application({ path }: { path: string }) {
           </form>
           <div className="topbar-right">
             <span className="local-status">
-              <span />
-              LOCAL CHECKS AVAILABLE
+              <Activity size={15} />
+              LOCAL ANALYSIS
             </span>
             <select
               aria-label="Interface language"
@@ -380,11 +409,19 @@ export function Application({ path }: { path: string }) {
                 {t.signin}
               </Link>
             )}
+            {path === "/" && (
+              <Link
+                className="button primary nav-cta"
+                href={user ? "/dashboard" : "/register"}
+              >
+                {user ? "My workspace" : "Get started"}
+              </Link>
+            )}
           </div>
         </header>
         <main id="main-content" className="main-content">
           <div className="breadcrumb">
-            ScamShield AI <span>/</span>{" "}
+            GUARDIFY <span>/</span>{" "}
             {navigation.find(([href]) => href === path)?.[1]
               ? t[navigation.find(([href]) => href === path)![1]]
               : path.startsWith("/dashboard")
@@ -396,7 +433,7 @@ export function Application({ path }: { path: string }) {
           {language !== "en" && <Notice>{t.languageNotice}</Notice>}
           {content}
           <footer>
-            <span>© {new Date().getFullYear()} ScamShield AI</span>
+            <span>© {new Date().getFullYear()} GUARDIFY</span>
             <span>Risk assessment. Always verify independently.</span>
             <div>
               <Link href="/privacy">Privacy</Link>
@@ -447,14 +484,23 @@ function Home({ user, language }: { user: User | null; language: string }) {
             YOUR DIGITAL SECOND OPINION
           </span>
           <h1>
-            Pause. Check.
+            Your next click.
             <br />
-            <span>Stay one step ahead.</span>
+            Make it a<br />
+            <span>smarter one.</span>
           </h1>
           <p>
-            Suspicious link? Unexpected message? Get a clearer picture of the
-            risk before you click, share or pay.
+            Stay one step ahead of scams. Understand suspicious links, messages
+            and screenshots before you click, share or pay.
           </p>
+          <div className="hero-actions">
+            <a href="#quick-check" className="button primary">
+              Check a website
+            </a>
+            <Link href="/analyze-message" className="button outline">
+              Analyze a message
+            </Link>
+          </div>
           <div className="hero-points">
             <span>
               <CheckCircle2 size={16} />
@@ -470,22 +516,20 @@ function Home({ user, language }: { user: User | null; language: string }) {
             </span>
           </div>
         </div>
-        <div className="shield-art" aria-hidden="true">
-          <div className="orbit orbit-one" />
-          <div className="orbit orbit-two" />
-          <div className="shield-center">
-            <ShieldCheck strokeWidth={1.1} />
-          </div>
-          <div className="art-tag tag-one">
-            <ScanLine size={16} />
-            CHECK BEFORE YOU CLICK
-          </div>
-          <div className="art-tag tag-two">
-            <LockKeyhole size={15} />
-            YOU CONTROL WHAT YOU SHARE
-          </div>
-        </div>
+        <ShieldVisual />
       </section>
+      <div className="quick-check-heading" id="quick-check">
+        <div>
+          <span className="eyebrow">
+            A MOMENT OF CAUTION. A CLEARER NEXT STEP.
+          </span>
+          <h2>Something feels off? Check it.</h2>
+        </div>
+        <span>
+          <LockKeyhole size={15} />
+          No account required
+        </span>
+      </div>
       <Scanner compact user={user} language={language} />
       <div className="trust-strip">
         <span>
@@ -551,7 +595,7 @@ function Home({ user, language }: { user: User | null; language: string }) {
           ))}
         </div>
       </section>
-      <section className="how panel">
+      <section className="how panel" id="how-it-works">
         <div>
           <span className="eyebrow">FROM DOUBT TO A CLEARER NEXT STEP</span>
           <h2>Three steps to a better decision.</h2>
@@ -655,7 +699,7 @@ function Information({ path }: { path: string }) {
       {path === "/about" ? (
         <>
           <p>
-            ScamShield AI helps people recognize common scam signals and make
+            GUARDIFY helps people recognize common scam signals and make
             informed decisions. It combines transparent lexical rules with
             optional reputation lookups and AI explanations.
           </p>

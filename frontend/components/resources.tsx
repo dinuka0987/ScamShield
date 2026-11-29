@@ -290,7 +290,7 @@ export function Article({
       <h1>{row.title}</h1>
       <p className="muted">
         {kind === "article"
-          ? `${row.data.reading_minutes || 3} min read · Original ScamShield educational content`
+          ? `${row.data.reading_minutes || 3} min read · Original GUARDIFY educational content`
           : `Published ${new Date(row.created_at).toLocaleDateString()}`}
       </p>
       <div className="article-body">
