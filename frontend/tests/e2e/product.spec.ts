@@ -76,12 +76,33 @@ test("authenticated history saves and deletes only explicit saves", async ({
     fullPage: true,
     animations: "disabled",
   });
-  await page.goto("/check-url");
+  await page.getByText("Scam detection", { exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Website navigation" })
+    .getByRole("link", { name: "Website checker", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Check a website", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".sidebar")).toHaveCount(0);
+  const checkerAccessibility = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa"])
+    .analyze();
+  expect(checkerAccessibility.violations).toEqual([]);
+  await page.screenshot({
+    path: "test-results/guardify-checker-desktop.png",
+    fullPage: true,
+    animations: "disabled",
+  });
   await page.getByLabel("Paste a website address").fill("https://example.com");
   await page.getByLabel("Save this analysis", { exact: false }).check();
   await page.getByRole("button", { name: "Check risk" }).click();
   await expect(page.getByText(/Saved to your history/)).toBeVisible();
-  await page.goto("/dashboard/history");
+  await page.locator(".account-menu summary").click();
+  await page
+    .locator(".account-menu")
+    .getByRole("link", { name: "Scan history", exact: true })
+    .click();
   await page.getByRole("link").filter({ hasText: "example.com" }).click();
   await expect(
     page.getByRole("heading", { name: "Analysis details" }),
@@ -191,7 +212,7 @@ test("guest protected routes and responsive navigation", async ({ page }) => {
     .getByRole("link", { name: "Message analyzer", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Read between the warning signs." }),
+    page.getByRole("heading", { name: "Check a message" }),
   ).toBeVisible();
   expect(
     await page.evaluate(

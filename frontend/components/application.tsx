@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
@@ -63,6 +63,15 @@ export function Application({ path }: { path: string }) {
     [toast, setToast] = useState(""),
     [search, setSearch] = useState("");
   const t = { en, si, ta }[language];
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    setDrawer(false);
+    headerRef.current
+      ?.querySelectorAll<HTMLDetailsElement>("details[open]")
+      .forEach((menu) => {
+        menu.open = false;
+      });
+  }, [path]);
   useEffect(() => {
     let live = true;
     const lang = localStorage.getItem("scamshield-language");
@@ -128,7 +137,7 @@ export function Application({ path }: { path: string }) {
           ))}
         </nav>
         <div className="nav-label">YOUR ACCOUNT</div>
-        <nav aria-label="Account navigation">
+        <nav aria-label="Account navigation" onClick={() => setDrawer(false)}>
           <Link
             href="/dashboard"
             aria-current={path === "/dashboard" ? "page" : undefined}
@@ -169,6 +178,12 @@ export function Application({ path }: { path: string }) {
               <LockKeyhole size={18} />
               Administration
             </Link>
+          )}
+          {user && (
+            <Button variant="ghost" onClick={logout}>
+              <LogOut size={18} />
+              Sign out
+            </Button>
           )}
         </nav>
         <div className="sidebar-bottom">
@@ -223,16 +238,16 @@ export function Application({ path }: { path: string }) {
           <span className="eyebrow">PAUSE BEFORE YOU PROCEED</span>
           <h1>
             {type === "url"
-              ? "Know the risk behind the link."
+              ? "Check a website"
               : type === "message"
-                ? "Read between the warning signs."
-                : "A closer look at the screenshot."}
+                ? "Check a message"
+                : "Check a screenshot"}
           </h1>
           <p>
             {type === "url"
-              ? "Inspect the address without visiting the website."
+              ? "Paste a link to check for common warning signs. We won’t open the website."
               : type === "message"
-                ? "Check emails, SMS, chats and offers for common scam patterns."
+                ? "Paste an email, SMS or chat message to understand its warning signs."
                 : "Extract text locally and check the claims it contains. OCR does not verify image authenticity."}
           </p>
         </div>
@@ -277,33 +292,69 @@ export function Application({ path }: { path: string }) {
       </div>
     );
   return (
-    <div className={"app-shell" + (path === "/" ? " landing-shell" : "")}>
+    <div
+      className={
+        "app-shell landing-shell" + (path === "/" ? "" : " inner-shell")
+      }
+    >
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
-      <aside className="sidebar">{nav()}</aside>
       <div className="workspace">
-        <header className="topbar">
-          {path === "/" && (
+        <header className="topbar" ref={headerRef}>
+          {
             <>
               <div className="landing-brand">
                 <Brand />
               </div>
               <nav className="landing-nav" aria-label="Website navigation">
-                <details className="nav-dropdown">
+                <details className="nav-dropdown" name="guardify-navigation">
                   <summary>Scam detection</summary>
                   <div>
-                    <Link href="/check-url">Website checker</Link>
-                    <Link href="/analyze-message">Message analyzer</Link>
-                    <Link href="/analyze-image">Image analyzer</Link>
+                    <Link
+                      href="/check-url"
+                      aria-current={path === "/check-url" ? "page" : undefined}
+                    >
+                      {t.url}
+                    </Link>
+                    <Link
+                      href="/analyze-message"
+                      aria-current={
+                        path === "/analyze-message" ? "page" : undefined
+                      }
+                    >
+                      {t.message}
+                    </Link>
+                    <Link
+                      href="/analyze-image"
+                      aria-current={
+                        path === "/analyze-image" ? "page" : undefined
+                      }
+                    >
+                      {t.image}
+                    </Link>
+                    <Link href="/report">{t.report}</Link>
                   </div>
                 </details>
-                <a href="#how-it-works">How it works</a>
-                <Link href="/learn">Resources</Link>
-                <Link href="/community">Community</Link>
+                <Link href="/#how-it-works">How it works</Link>
+                <details className="nav-dropdown" name="guardify-navigation">
+                  <summary>Resources</summary>
+                  <div>
+                    <Link href="/learn">{t.learn}</Link>
+                    <Link href="/simulator">{t.simulator}</Link>
+                    <Link href="/alerts">{t.alerts}</Link>
+                    <Link href="/about">About GUARDIFY</Link>
+                  </div>
+                </details>
+                <Link
+                  href="/community"
+                  aria-current={path === "/community" ? "page" : undefined}
+                >
+                  Community
+                </Link>
               </nav>
             </>
-          )}
+          }
           <Dialog.Root open={drawer} onOpenChange={setDrawer}>
             <Dialog.Trigger asChild>
               <Button
@@ -409,13 +460,34 @@ export function Application({ path }: { path: string }) {
                 {t.signin}
               </Link>
             )}
-            {path === "/" && (
+            {!user && (
               <Link
                 className="button primary nav-cta"
                 href={user ? "/dashboard" : "/register"}
               >
                 {user ? "My workspace" : "Get started"}
               </Link>
+            )}
+            {user && (
+              <details
+                className="nav-dropdown account-menu"
+                name="guardify-navigation"
+              >
+                <summary className="button primary">My workspace</summary>
+                <div>
+                  <Link href="/dashboard">{t.dashboard}</Link>
+                  <Link href="/dashboard/history">{t.history}</Link>
+                  <Link href="/dashboard/bookmarks">{t.bookmarks}</Link>
+                  <Link href="/dashboard/settings/profile">{t.settings}</Link>
+                  {user.role === "admin" && (
+                    <Link href="/admin">Administration</Link>
+                  )}
+                  <button className="menu-signout" onClick={logout}>
+                    <LogOut size={16} />
+                    Sign out
+                  </button>
+                </div>
+              </details>
             )}
           </div>
         </header>
