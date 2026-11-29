@@ -516,28 +516,6 @@ form {
   padding: 0;
   overflow: hidden;
 }
-.tabs {
-  display: flex;
-  gap: 1.7rem;
-  padding: 0 1.6rem;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
-.tabs button {
-  color: var(--muted);
-  background: none;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 1.1rem 0.15rem;
-  font-size: 0.875rem;
-}
-.tabs button[aria-selected="true"] {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
-}
 .scanner form {
   padding: 1.55rem 1.7rem;
   gap: 1rem;
@@ -1464,14 +1442,6 @@ footer a {
   }
   .hero-badge {
     font-size: 0.56rem;
-  }
-  .tabs {
-    padding: 0 1rem;
-    gap: 1.1rem;
-  }
-  .tabs button {
-    font-size: 0.75rem;
-    gap: 0.4rem;
   }
   .scanner form {
     padding: 1.1rem;

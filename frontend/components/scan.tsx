@@ -3,8 +3,6 @@ import { useEffect, useState, useRef, FormEvent } from "react";
 import Link from "next/link";
 import {
   Globe,
-  MessageSquare,
-  Image as ImageIcon,
   ShieldCheck,
   Copy,
   Download,
@@ -257,8 +255,8 @@ export function Scanner({
   compact?: boolean;
   language?: string;
 }) {
-  const [kind, setKind] = useState(initial),
-    [value, setValue] = useState(""),
+  const kind = initial;
+  const [value, setValue] = useState(""),
     [file, setFile] = useState<File | null>(null),
     [preview, setPreview] = useState(""),
     [consentAI, setConsentAI] = useState(false),
@@ -316,50 +314,6 @@ export function Scanner({
   return (
     <>
       <section className="scanner panel">
-        <div className="tabs" role="tablist" aria-label="Analysis type">
-          {(
-            [
-              ["url", "Website URL", Globe],
-              ["message", "Message", MessageSquare],
-              ["image", "Screenshot", ImageIcon],
-            ] as const
-          ).map(([type, label, Icon]) => (
-            <button
-              key={type}
-              role="tab"
-              aria-selected={kind === type}
-              onKeyDown={(event) => {
-                if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-                  event.preventDefault();
-                  const tabs = Array.from(
-                    event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>(
-                      "[role=tab]",
-                    ),
-                  );
-                  const index = tabs.indexOf(event.currentTarget);
-                  const next =
-                    tabs[
-                      (index +
-                        (event.key === "ArrowRight" ? 1 : tabs.length - 1)) %
-                        tabs.length
-                    ];
-                  next.click();
-                  next.focus();
-                }
-              }}
-              onClick={() => {
-                setKind(type);
-                setValue("");
-                setFile(null);
-                setResult(null);
-                setError("");
-              }}
-            >
-              <Icon size={17} />
-              {label}
-            </button>
-          ))}
-        </div>
         <form onSubmit={submit}>
           <label htmlFor="scan-input">
             {kind === "url"
