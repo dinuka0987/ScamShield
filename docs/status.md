@@ -15,7 +15,7 @@ The original project has been replaced on `codex/scamshield-ai-rebuild`, preserv
 | 9 Reporting/community | Private/anonymous submissions, duplicate fingerprints, sanitized evidence, moderation/events/audit, reviewed public summaries/search | Ownership/privacy/API tests and moderation browser story |
 | 10 Learning | 15 original English articles, search/categories, bookmarks, quizzes and stored first attempts | API/browser stories |
 | 11 Dashboards/admin | Actual stored metrics/charts, scan history/filter/delete, preferences, notifications, users/roles/ban, content/scenario/brand/category/alert management, provider config/audit | Backend role checks; API/browser stories |
-| 12 Localization | Structured en/si/ta dictionaries, navigation switcher and coverage notice | Full forms/results/content translations and fluent-speaker safety review remain outstanding |
+| 12 Language | English-only interface, account preferences and scan output per updated user scope | Removed Sinhala/Tamil dictionaries and selectors |
 | 13 Verification | pytest, Vitest, TypeScript, production build, isolated Playwright flows | Current counts below; independent audit and broader assistive-tech/device checks pending |
 | 14 Deployment | Unprivileged Dockerfiles, Compose, health checks, environment checks, retention/backup/deployment guides | Not deployed; PostgreSQL/container smoke, HTTPS ingress, quotas, mail and restore test pending |
 
@@ -23,7 +23,7 @@ The original project has been replaced on `codex/scamshield-ai-rebuild`, preserv
 
 The main experiences are functional, but the large master prompt still includes work beyond this delivery:
 
-* Full Sinhala/Tamil forms, errors, explanations and translated learning content, with human review. The switcher currently translates navigation only.
+* Language scope was changed by the user to English only; Sinhala/Tamil translations are no longer required.
 * Raw-image vision adapter, automatic AI retries and comprehensive AI usage/cost telemetry. Current images use local OCR plus optional text analysis; retries are explicit.
 * Automated sourced threat-feed ingestion, privacy-safe aggregation/report counts, related-content recommendations and broader scam-pattern coverage. Public alerts are deliberately empty until an administrator creates sourced entries.
 * User-uploaded avatars, OAuth, optional push notifications and email-alert distribution. Profiles currently use an initial avatar; preferences and provider architecture exist. OAuth/push were optional in the prompt.

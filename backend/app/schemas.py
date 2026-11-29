@@ -33,7 +33,7 @@ class Reset(TokenInput):
 
 class Preferences(Input):
     name: str = Field(min_length=1, max_length=100)
-    language: Literal["en", "si", "ta"] = "en"
+    language: Literal["en"] = "en"
     timezone: str = Field(default="UTC", max_length=60)
     email_notifications: bool = False
     in_app_notifications: bool = True
@@ -43,7 +43,7 @@ class Preferences(Input):
 class ScanInput(Input):
     text: str = Field(default="", max_length=20000)
     url: str = Field(default="", max_length=2048)
-    language: Literal["en", "si", "ta"] = "en"
+    language: Literal["en"] = "en"
     consent_reputation: bool = False
     consent_ai: bool = False
     save: bool = False

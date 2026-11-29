@@ -16,7 +16,14 @@ async function login(page: Page, role = "user") {
 test("homepage, URL check, unavailable coverage and report download", async ({
   page,
 }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("scamshield-language", "si");
+  });
   await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(
+    page.getByRole("combobox", { name: "Interface language" }),
+  ).toHaveCount(0);
   await expect(
     page.getByRole("heading", { name: /Your next click/ }),
   ).toBeVisible();

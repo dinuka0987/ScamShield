@@ -37,7 +37,7 @@ Lexical analysis needs no API keys and performs no requests to submitted address
 
 | Integration | Configuration | Cost/limitation |
 |---|---|---|
-| Tesseract | Install executable/language packs; set `TESSERACT_CMD` if needed | Free local OCR. Docker installs English/Sinhala/Tamil packs. |
+| Tesseract | Install executable/language packs; set `TESSERACT_CMD` if needed | Free local OCR. Docker installs the English pack. |
 | Google Safe Browsing | `GOOGLE_SAFE_BROWSING_API_KEY`, `GOOGLE_SAFE_BROWSING_ENABLED=true` | [Noncommercial API with quotas](https://developers.google.com/safe-browsing/v4/usage-limits). |
 | URLhaus | Free Auth-Key from [abuse.ch](https://auth.abuse.ch/); `URLHAUS_AUTH_KEY`, `URLHAUS_ENABLED=true` | [Community fair use](https://urlhaus.abuse.ch/api/); commercial use may require subscription. Malware listings, not all phishing. |
 | VirusTotal | `VIRUSTOTAL_API_KEY`, `VIRUSTOTAL_ENABLED=true` | [Noncommercial public limits](https://docs.virustotal.com/reference/public-vs-premium-api): 4/minute, 500/day. Existing reports only. |

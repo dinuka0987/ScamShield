@@ -28,8 +28,6 @@ import {
 } from "lucide-react";
 import { Brand, ShieldVisual } from "./brand";
 import en from "@/locales/en.json";
-import si from "@/locales/si.json";
-import ta from "@/locales/ta.json";
 import { api, mutate, User, Collection } from "@/lib/api";
 import { Button, Notice } from "./ui";
 import { Scanner } from "./scan";
@@ -57,12 +55,11 @@ export function Application({ path }: { path: string }) {
   const [user, setUser] = useState<User | null>(null),
     [ready, setReady] = useState(false),
     [authError, setAuthError] = useState(""),
-    [language, setLanguage] = useState<"en" | "si" | "ta">("en"),
     [theme, setTheme] = useState("dark"),
     [drawer, setDrawer] = useState(false),
     [toast, setToast] = useState(""),
     [search, setSearch] = useState("");
-  const t = { en, si, ta }[language];
+  const t = en;
   const headerRef = useRef<HTMLElement>(null);
   useEffect(() => {
     setDrawer(false);
@@ -74,8 +71,8 @@ export function Application({ path }: { path: string }) {
   }, [path]);
   useEffect(() => {
     let live = true;
-    const lang = localStorage.getItem("scamshield-language");
-    if (lang === "si" || lang === "ta") setLanguage(lang);
+    localStorage.removeItem("scamshield-language");
+    document.documentElement.lang = "en";
     const selected = localStorage.getItem("scamshield-theme") || "dark";
     setTheme(selected);
     document.documentElement.dataset.theme = selected;
@@ -93,10 +90,6 @@ export function Application({ path }: { path: string }) {
       live = false;
     };
   }, []);
-  useEffect(() => {
-    document.documentElement.lang = language;
-    localStorage.setItem("scamshield-language", language);
-  }, [language]);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(""), 5000);
@@ -220,7 +213,7 @@ export function Application({ path }: { path: string }) {
         <Link href="/dashboard">Go to your dashboard</Link>
       </div>
     );
-  else if (path === "/") content = <Home user={user} language={language} />;
+  else if (path === "/") content = <Home user={user} />;
   else if (
     path === "/check-url" ||
     path === "/analyze-message" ||
@@ -251,7 +244,7 @@ export function Application({ path }: { path: string }) {
                 : "Extract text locally and check the claims it contains. OCR does not verify image authenticity."}
           </p>
         </div>
-        <Scanner key={type} initial={type} user={user} language={language} />
+        <Scanner key={type} initial={type} user={user} />
       </>
     );
   } else if (
@@ -418,15 +411,6 @@ export function Application({ path }: { path: string }) {
               <Activity size={15} />
               LOCAL ANALYSIS
             </span>
-            <select
-              aria-label="Interface language"
-              value={language}
-              onChange={(e) => setLanguage(e.target.value as typeof language)}
-            >
-              <option value="en">English</option>
-              <option value="si">සිංහල</option>
-              <option value="ta">தமிழ்</option>
-            </select>
             <Button
               variant="ghost"
               onClick={toggleTheme}
@@ -502,7 +486,6 @@ export function Application({ path }: { path: string }) {
                   ? "Administration"
                   : "Digital safety"}
           </div>
-          {language !== "en" && <Notice>{t.languageNotice}</Notice>}
           {content}
           <footer>
             <span>© {new Date().getFullYear()} GUARDIFY</span>
@@ -524,7 +507,7 @@ export function Application({ path }: { path: string }) {
   );
 }
 
-function Home({ user, language }: { user: User | null; language: string }) {
+function Home({ user }: { user: User | null }) {
   const [articles, setArticles] = useState<Collection | null>(null),
     [alerts, setAlerts] = useState<Collection | null>(null),
     [error, setError] = useState("");
@@ -602,7 +585,7 @@ function Home({ user, language }: { user: User | null; language: string }) {
           No account required
         </span>
       </div>
-      <Scanner compact user={user} language={language} />
+      <Scanner compact user={user} />
       <div className="trust-strip">
         <span>
           <LockKeyhole size={17} />
@@ -823,9 +806,8 @@ function Information({ path }: { path: string }) {
           </p>
           <p>
             This app uses an essential session cookie and browser storage for
-            theme and language. It does not add advertising trackers. Contact
-            the deployment operator for account access, correction or deletion
-            requests.
+            theme. It does not add advertising trackers. Contact the deployment
+            operator for account access, correction or deletion requests.
           </p>
         </>
       ) : (

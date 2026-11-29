@@ -190,7 +190,7 @@ def public_user(user):
         "role": user.role,
         "verified": user.verified,
         "banned": user.banned,
-        "preferences": user.preferences,
+        "preferences": {**user.preferences, "language": "en"},
         "created_at": user.created_at,
     }
 
@@ -538,7 +538,7 @@ async def scan_image(
     db: DBSession = Depends(get_db),
     user=Depends(optional_user),
 ):
-    if language not in ("en", "si", "ta"):
+    if language != "en":
         raise HTTPException(422, "Unsupported language.")
     try:
         data = await file.read(8 * 1024 * 1024 + 1)

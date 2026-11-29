@@ -452,7 +452,7 @@ export function Settings({
           {
             name: form.get("name") || user.name,
             avatar: form.get("avatar") || user.preferences.avatar || "initials",
-            language: form.get("language") || user.preferences.language || "en",
+            language: "en",
             timezone:
               form.get("timezone") || user.preferences.timezone || "UTC",
             email_notifications: notifications
@@ -539,17 +539,6 @@ export function Settings({
             <label>
               Email
               <input value={user.email} readOnly />
-            </label>
-            <label>
-              Preferred language
-              <select
-                name="language"
-                defaultValue={String(user.preferences.language || "en")}
-              >
-                <option value="en">English</option>
-                <option value="si">සිංහල</option>
-                <option value="ta">தமிழ்</option>
-              </select>
             </label>
             <label>
               Avatar

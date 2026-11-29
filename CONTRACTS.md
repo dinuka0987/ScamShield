@@ -6,11 +6,13 @@ The browser calls same-origin `/api/v1/*`. A Next.js Route Handler forwards only
 
 ## Scanner
 
-POST `/scans/url` or `/scans/message`: `{url?,text?,language:'en'|'si'|'ta',consent_reputation:false,consent_ai:false,save:false}`. URL <=2048 characters; text <=20,000. Unknown properties are rejected. Saving requires authentication. Invalid/empty input returns 422, never a low verdict. External consent does not imply saving consent.
+POST `/scans/url` or `/scans/message`: `{url?,text?,language:'en',consent_reputation:false,consent_ai:false,save:false}`. URL <=2048 characters; text <=20,000. Unknown properties are rejected. Saving requires authentication. Invalid/empty input returns 422, never a low verdict. External consent does not imply saving consent.
 
 POST `/scans/image`: multipart `file`, `language`, consent fields and `save`. PNG/JPEG/WEBP <=8 MiB, matching decoded format, single frame, <=16 megapixels. OCR timeout 15 seconds. Missing OCR/text returns an error. Scanner image bytes are discarded.
 
 Result: id, content_type, score (0–100), risk_level (`low|caution|suspicious|high`), thresholds, UTC timestamp, saved, summary, indicators (`type,evidence,explanation,weight`), positive_indicators, recommendations, confidence, limitations, providers, ai, URL/domain and optional source/extracted text/entities. Render all untrusted values as text. Text-pattern evidence is exact; URL normalization can alter URL spelling.
+
+English is the only supported interface, preference and scan-output language. Non-English language codes return 422; omitted language defaults to English.
 
 Provider states: `not_checked|checked|unknown|unavailable|rate_limited`. Only checked results have meaningful detections. Zero detections means no known listing, not proof of safety. AI is supplemental; it never sets the authoritative score. Missing/malformed AI never creates a fallback assessment.
 

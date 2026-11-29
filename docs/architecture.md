@@ -113,7 +113,7 @@ AI: an abstract provider and OpenAI adapter, model/key from environment, fixed H
 * VirusTotal: optional existing-report GET only (never submit/rescan); public API is noncommercial, 4/minute and 500/day. Global quota awareness; unknown report is not clean.
 * URLhaus: community fair use, free Auth-Key required. Query endpoint and Auth-Key header verified against https://urlhaus-api.abuse.ch/ . Covers malware distribution, not all phishing.
 * PhishTank: optional future provider, disabled until supported credentials/terms are established.
-* Tesseract: free local OCR, no API credential. Install language packs for Sinhala/Tamil; accuracy still requires user review.
+* Tesseract: free local OCR, no API credential. English OCR is supported; accuracy still requires user review.
 * SMTP: deployment-supplied delivery, no email sent without an account action or preference. Development outbox is local, untracked and clearly identified.
 
 Verified references (2026-11-29): https://developers.google.com/safe-browsing/ ; https://developers.google.com/safe-browsing/v4/usage-limits ; https://docs.virustotal.com/reference/public-vs-premium-api ; https://docs.virustotal.com/reference/url-info ; https://urlhaus.abuse.ch/api/ . Eligibility can change; review before production.
@@ -136,7 +136,7 @@ User: `/dashboard`, `/dashboard/history`, `/dashboard/history/[id]`, `/dashboard
 
 Admin: `/admin`, `/admin/users`, `/admin/reports`, `/admin/reports/[id]`, `/admin/content`, `/admin/alerts`, `/admin/categories`, `/admin/analytics`, `/admin/settings`.
 
-Dark navy/teal tokens, red/amber/green risk bands with text, light theme, responsive sidebar/drawer, visible focus, associated labels, live loading/error feedback. English is complete first; Sinhala/Tamil navigation can be introduced with an explicit translation coverage notice and human review of safety content. No fabricated translations or claims of complete coverage.
+Dark navy/teal tokens, red/amber/green risk bands with text, light theme, responsive sidebar/drawer, visible focus, associated labels, live loading/error feedback. The interface, preferences and scan output are English only, per the updated user scope.
 
 ## Incremental roadmap and directory structure
 

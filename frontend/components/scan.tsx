@@ -248,12 +248,10 @@ export function Scanner({
   initial = "url",
   user,
   compact = false,
-  language = "en",
 }: {
   initial?: "url" | "message" | "image";
   user: User | null;
   compact?: boolean;
-  language?: string;
 }) {
   const kind = initial;
   const [value, setValue] = useState(""),
@@ -291,7 +289,7 @@ export function Scanner({
         data.set("consent_ai", String(consentAI));
         data.set("consent_reputation", String(consentReputation));
         data.set("save", String(save));
-        data.set("language", language);
+        data.set("language", "en");
         next = await api<ScanResult>("/scans/image", {
           method: "POST",
           body: data,
@@ -302,7 +300,7 @@ export function Scanner({
           consent_ai: consentAI,
           consent_reputation: consentReputation,
           save,
-          language,
+          language: "en",
         });
       setResult(next);
     } catch (err) {

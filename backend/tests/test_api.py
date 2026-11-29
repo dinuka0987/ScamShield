@@ -305,3 +305,25 @@ def test_lockout(client, user):
         ).status_code
         == 429
     )
+
+
+def test_scan_language_is_english_only(client):
+    for language in ("si", "ta"):
+        for endpoint, payload in (
+            ("url", {"url": "https://example.com"}),
+            ("message", {"text": "Check this message"}),
+        ):
+            response = client.post(
+                f"/api/v1/scans/{endpoint}",
+                json={**payload, "language": language},
+            )
+            assert response.status_code == 422
+        response = client.post(
+            "/api/v1/scans/image",
+            data={"language": language},
+            files={"file": ("sample.png", b"unused", "image/png")},
+        )
+        assert response.status_code == 422
+    assert client.post(
+        "/api/v1/scans/message", json={"text": "Check this message", "language": "en"}
+    ).status_code == 200
