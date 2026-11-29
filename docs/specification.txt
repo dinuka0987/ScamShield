@@ -1,0 +1,2187 @@
+To develop this project using an AI coding tool (such as Cursor, Claude Code, GitHub Copilot, Windsurf, or Codex), the best approach is to give the AI a **complete master development prompt** that defines the product, UI, backend, AI analysis, APIs, database, security, and development phases.
+
+I would build it as a full-stack application called **ScamShield AI** — a digital safety platform that doesn't just detect scams, but explains them to users and teaches them how to avoid them.
+
+The prompt below is designed so the AI coding agent acts as a software architect, UI/UX designer, full-stack developer, AI engineer, and security engineer.
+
+# **Master AI development prompt — ScamShield AI**
+
+Copy the entire prompt below into your AI coding agent. It instructs the agent to develop the complete project, not just generate a landing page.
+
+Recommended stack
+
+[Making a custom 404 page in Next.js - DEV Community](https://images.openai.com/static-rsc-4/bLlalbNp6jrlR_MDbXrZboKQVewUYbl540tPaxrKHfeYhkUuIbcY24EuZwqdvoz2T6syE51AVhW2nzEAnbXMhFU1S9FS9hfRUHcmE0rqe4-MftFGYbc3hxELPbunRQ4RO1h7brQUYFBkCbuY4CGkHzzUDPnQR728ILI1Y17qp2M?purpose=inline)
+
+**Next.js + TypeScript**
+
+Frontend
+
+[FastAPI Training online | Certification Course](https://images.openai.com/static-rsc-4/3oqMqrp7oPRSriMt9xXVBHZHsPei8fEWuA-8L4K7XuJ6mr_sRjvu-9xG8XhwQ6Cxii8kMDYBf2IPpic0w9lsd_WWzuUoqZsnVObn85H1cUBOsBkrUM-hiHgqvF7zNkL7ioxWOvl6qzqnTZgxAN23QuSS09nFm6DaRwaX6wcibpI?purpose=inline)
+
+**FastAPI + Python**
+
+AI analysis and backend API
+
+[Postgresql Logo PNG Transparent With Clear Background ID 473068 |  TOPpng](https://images.openai.com/static-rsc-4/x6sDZ8oKI9URixQ5E82vqCQV1aR38qK7E8n0HKggx6_cD8G7QtlPuHlyO99GalHPJOycjs41bPgfrRTqdHFqayPWJl57hxNttQynREzHXSUSsui_zVAB_ssyc1xdm_msJ5GiDzf23C9Z2RuuoyVCc6J0AbuAqX5Aul_x1J78q2I?purpose=inline)
+
+**PostgreSQL**
+
+Primary database
+
+[Chatte mit den besten KI-Modellen der Welt.](https://images.openai.com/static-rsc-4/5WMgkKYZPRc8FKemY4U2q-9SgbBfKC6LnjgRJhp12FkyjqYQq4WTU8kliZxAQUobXMJLDXGnT0xo0D9bj1RUhAZeS-AFAyZmL4-OKw_eCN2bGTcubYYvlMYXbichcH6tDbjOAkp088W09tpvel4Hvv9kgFV3iKobqn5tdJksZZU?purpose=inline)
+
+**OpenAI API**
+
+AI scam analysis and explanation
+
+[Redis Logo PNG Vector (SVG) Free Download](https://images.openai.com/static-rsc-4/epIZvTJqrn11fZoyLAql3XQvzvr05WTs4k_hS-9tdnMQyi9Nak_EpGx1d16Qeud3z3mmGKrPzkfB8l4M10kTA8OEXwDm6CtTKKvBDOawlkZbKJwF8Jjm3IiHXcBUIohDPkufesDQyxMCNKXpFH79YSUkxtDVtdaR-HKvPqdpBXw?purpose=inline)
+
+**Redis**
+
+Cache, queues, rate limiting (optional where appropriate)
+
+The external integrations will be modular so you can add, remove, or replace providers without rewriting the whole application.
+
+# **Full master prompt**
+
+Copy everything inside this code block and submit it to your AI development agent.
+
+```
+
+You are an expert software architect, senior full-stack engineer, UI/UX designer,
+AI engineer, cybersecurity specialist, database architect, and QA engineer.
+
+Your task is to design and build a complete, production-minded web application
+called "ScamShield AI".
+
+Do not build only a landing page or static UI prototype. Build a functional,
+full-stack application with frontend, backend, database, AI integration,
+external threat intelligence API integrations, authentication, admin dashboard,
+responsive design, testing, and documentation.
+
+==================================================
+1. PROJECT OVERVIEW
+==================================================
+
+Project Name: ScamShield AI
+
+Sector: Cybersecurity & Digital Safety
+
+Problem:
+People struggle to identify phishing messages, scam websites, fraudulent
+advertisements, fake job offers, investment scams, online shopping fraud,
+social engineering attacks, fake social media accounts, and suspicious links.
+
+Solution:
+ScamShield AI is an intelligent digital safety platform that helps users
+analyze suspicious websites, URLs, messages, emails, SMS, screenshots,
+advertisements, phone numbers, and scam-related content.
+
+The system should:
+- Detect suspicious indicators.
+- Perform automated security checks.
+- Use AI to analyze scam patterns.
+- Integrate with external threat intelligence APIs.
+- Calculate a risk score.
+- Explain exactly why content appears suspicious.
+- Highlight suspicious text and indicators.
+- Give practical recommendations to users.
+- Educate users through interactive simulations.
+- Allow users to report scams.
+- Maintain a community scam intelligence database.
+- Support English, Sinhala, and Tamil.
+
+The system must never guarantee that a website or message is 100% safe.
+All analysis must be presented as risk assessment, not absolute certainty.
+
+==================================================
+2. TECHNOLOGY STACK
+==================================================
+
+Use the following architecture unless a compatibility issue requires an
+alternative. If you change any technology, document the reason.
+
+FRONTEND:
+- Next.js using the latest stable compatible version
+- React
+- TypeScript
+- App Router
+- Tailwind CSS
+- shadcn/ui
+- Lucide icons
+- React Hook Form
+- Zod validation
+- TanStack Query where useful
+- Recharts for analytics
+- Accessible and responsive components
+
+BACKEND:
+- Python
+- FastAPI
+- Pydantic
+- SQLAlchemy
+- Alembic migrations
+- REST API
+- OpenAPI documentation
+
+DATABASE:
+- PostgreSQL
+- Redis for optional caching, rate limiting, and background tasks
+- Use UUID primary keys
+- Use timestamps with UTC
+- Store user settings and scan history securely
+
+AI:
+- OpenAI API
+- Use a configurable AI model selected through environment variables
+- Use structured JSON outputs and schema validation
+- Do not hardcode API keys
+- Create an AI provider abstraction so another AI provider can be added later
+
+AUTHENTICATION:
+- Secure authentication
+- Email and password registration
+- Login and logout
+- Password hashing using Argon2 or an appropriate secure algorithm
+- Email verification
+- Password reset
+- Role-based authorization
+- Admin and user roles
+- Secure session management
+- OAuth integration architecture optional
+
+DEPLOYMENT:
+- Docker
+- Docker Compose
+- Environment variables
+- Development and production configurations
+- Production-ready deployment documentation
+
+==================================================
+3. UI/UX DESIGN SYSTEM
+==================================================
+
+Create a modern, premium, trustworthy cybersecurity SaaS interface.
+
+Visual direction:
+- Dark navy and deep blue foundation
+- Subtle cyan, teal, or emerald accents
+- Clear red for dangerous results
+- Amber for suspicious results
+- Green for low-risk results
+- White/light surfaces for readable content where appropriate
+- Modern gradients used sparingly
+- Glassmorphism only where appropriate
+- Subtle background grids and security-themed visual elements
+- Clean spacing and strong typography
+- Smooth transitions and micro-interactions
+- Avoid excessive neon
+- Avoid cluttered interfaces
+- Avoid excessive rounded cards
+- Use a professional cybersecurity product aesthetic
+
+Design should feel like a real security platform, not a generic AI template.
+
+Support:
+- Desktop
+- Tablet
+- Mobile
+- Responsive navigation
+- Sidebar on dashboard
+- Mobile navigation drawer
+- Light and dark themes
+- Accessible contrast
+- Keyboard navigation
+- Loading states
+- Skeleton screens
+- Empty states
+- Error states
+- Toast notifications
+- Confirmation dialogs
+
+Create reusable design components and consistent design tokens.
+
+==================================================
+4. USER ROLES
+==================================================
+
+Implement these roles:
+
+1. Guest
+- Access public homepage
+- Use limited scam analysis tools
+- View public educational content
+- View public scam alerts
+- Submit scam reports
+- Cannot access private history
+
+2. Registered User
+- All guest permissions
+- View personal dashboard
+- Save and view scan history
+- Manage profile
+- Manage notification preferences
+- Bookmark educational content
+- Participate in scam reports
+- Use all enabled analysis features
+
+3. Administrator
+- Access admin dashboard
+- Manage users
+- Manage reports
+- Review and verify reports
+- Manage scam categories
+- Manage educational content
+- Manage public scam alerts
+- View system analytics
+- Moderate community data
+- Manage system configuration
+
+Implement proper role-based access control on the backend.
+Do not rely only on frontend route protection.
+
+==================================================
+5. WEBSITE PAGES AND ROUTES
+==================================================
+
+Create the following pages.
+
+PUBLIC PAGES:
+
+1. Landing Page
+Route: /
+
+Sections:
+- Hero section
+- Product description
+- Main URL checker
+- Message analyzer shortcut
+- Image checker shortcut
+- How it works
+- Features
+- Scam awareness statistics (only use verifiable data or clearly label
+  demo statistics)
+- Recent scam alerts
+- Educational content previews
+- Call-to-action
+- Footer
+- Privacy statement
+
+2. Website Checker
+Route: /check-url
+
+3. Scam Message Analyzer
+Route: /analyze-message
+
+4. Image and Advertisement Analyzer
+Route: /analyze-image
+
+5. Scam Simulator
+Route: /simulator
+
+6. Learning Center
+Route: /learn
+
+7. Individual Learning Article
+Route: /learn/[slug]
+
+8. Scam Alerts
+Route: /alerts
+
+9. Scam Alert Details
+Route: /alerts/[id]
+
+10. Report a Scam
+Route: /report
+
+11. Community Scam Database
+Route: /community
+
+12. About
+Route: /about
+
+13. Privacy Policy
+Route: /privacy
+
+14. Terms and Disclaimer
+Route: /terms
+
+AUTHENTICATION:
+
+15. Login
+Route: /login
+
+16. Register
+Route: /register
+
+17. Forgot Password
+Route: /forgot-password
+
+18. Reset Password
+Route: /reset-password
+
+USER DASHBOARD:
+
+19. Dashboard
+Route: /dashboard
+
+20. Scan History
+Route: /dashboard/history
+
+21. Scan Details
+Route: /dashboard/history/[id]
+
+22. Profile Settings
+Route: /dashboard/settings/profile
+
+23. Security Settings
+Route: /dashboard/settings/security
+
+24. Notification Settings
+Route: /dashboard/settings/notifications
+
+25. Saved Articles
+Route: /dashboard/bookmarks
+
+ADMIN:
+
+26. Admin Dashboard
+Route: /admin
+
+27. User Management
+Route: /admin/users
+
+28. Scam Report Management
+Route: /admin/reports
+
+29. Report Review
+Route: /admin/reports/[id]
+
+30. Content Management
+Route: /admin/content
+
+31. Scam Alert Management
+Route: /admin/alerts
+
+32. Category Management
+Route: /admin/categories
+
+33. Analytics
+Route: /admin/analytics
+
+34. System Settings
+Route: /admin/settings
+
+All pages must have appropriate navigation, working actions, loading
+states, responsive layouts, and correct access control.
+
+==================================================
+6. MAIN DASHBOARD
+==================================================
+
+Create a professional user dashboard.
+
+Include:
+
+- Welcome message
+- Quick scan actions
+- URL scan card
+- Message scan card
+- Image scan card
+- Overall statistics
+- Total scans
+- High-risk detections
+- Recent scan history
+- Recent scam alerts
+- Safety score or awareness progress (clearly define how it is calculated)
+- Recommended learning content
+- Recent community threats
+- Charts and visualizations
+
+All dashboard statistics must come from actual database data.
+Do not display fake statistics in production.
+
+==================================================
+7. FEATURE: URL AND WEBSITE SCANNER
+==================================================
+
+Route: /check-url
+
+Create a complete URL analysis tool.
+
+USER INPUT:
+- URL input
+- Validate input format
+- Support pasted URLs
+- Normalize URLs safely
+- Display example input
+- Submit button
+- Loading progress
+- Analysis status
+
+URL DETECTION ENGINE:
+
+Implement multiple detection layers.
+
+A. URL validation
+- Validate URL structure
+- Normalize hostname
+- Identify scheme
+- Identify hostname
+- Identify port
+- Identify path
+- Identify query parameters
+- Detect IP address instead of domain
+- Detect unusual URL encoding
+
+B. Heuristic checks
+Detect:
+- IP address-based websites
+- Suspicious subdomains
+- Excessively long URLs
+- Unusual domain lengths
+- Excessive hyphens
+- Suspicious special characters
+- Homograph/punycode indicators
+- Unicode confusable characters
+- URL shorteners
+- Misleading brand names
+- Brand impersonation
+- Suspicious paths
+- Login/payment/verification patterns
+- Multiple redirects if safely resolved
+- Unusual query parameters
+- Potential credential harvesting indicators
+- Suspicious TLDs using a configurable ruleset
+
+C. Domain similarity
+Create a domain impersonation detection system.
+
+Check:
+- Levenshtein distance
+- Character substitutions
+- Homoglyphs
+- Added or removed characters
+- Brand name in misleading subdomain
+- Lookalike domains
+
+Maintain a configurable list of brands and official domains.
+Examples can include banks, social media, ecommerce companies, and
+popular services.
+
+Do not falsely state that a domain belongs to a brand without evidence.
+
+D. Threat intelligence integrations
+
+Create provider adapters for:
+
+1. Google Safe Browsing API
+2. VirusTotal URL/domain analysis API
+3. URLhaus
+4. PhishTank (optional, depending on API availability and credentials)
+
+Provider behavior:
+- Each provider must be independently configurable.
+- API keys must be stored in environment variables.
+- Handle timeouts.
+- Handle rate limits.
+- Handle provider errors.
+- Handle unavailable APIs gracefully.
+- Do not fail the entire scan if one provider is unavailable.
+- Display which sources were successfully checked.
+- Do not expose API keys to the frontend.
+- Respect provider usage terms and rate limits.
+- Allow providers to be disabled.
+- Cache suitable results when permitted by provider policy.
+
+Important privacy/security requirements:
+- Do not automatically open arbitrary submitted URLs in a browser.
+- Do not visit user-provided URLs without implementing strict SSRF protections.
+- Protect against localhost, internal IP ranges, private networks, metadata
+  endpoints, DNS rebinding, redirects into internal networks, and unsafe ports.
+- Use safe external reputation lookups wherever possible.
+- If redirect resolution is implemented, isolate it and validate every
+  resolved destination at every redirect.
+- Never execute submitted website scripts or files.
+
+E. Risk scoring
+
+Create a transparent scoring engine.
+
+Possible factors:
+- Threat intelligence detections
+- Domain age when a reliable provider is available
+- Brand impersonation
+- HTTPS status
+- IP-based host
+- URL shortening
+- Suspicious patterns
+- Redirect behavior
+- Known phishing reports
+- Malware reports
+- Domain similarity
+
+Use a weighted scoring model with configurable weights.
+
+Do not simply use AI to generate a random score.
+
+Return:
+- Score from 0 to 100
+- Risk level
+- Reasons
+- Positive indicators
+- Negative indicators
+- Sources
+- Confidence
+- Recommendation
+
+Risk categories:
+0-24: Low Risk / No obvious threats detected
+25-49: Caution
+50-74: Suspicious
+75-100: High Risk
+
+These categories should be configurable.
+
+Do not label a URL as "safe" solely because it has HTTPS or because
+threat intelligence providers returned no detections.
+
+==================================================
+8. URL SCAN RESULTS UI
+==================================================
+
+Display a comprehensive analysis page.
+
+Include:
+
+- Risk score gauge
+- Risk level
+- Scanned URL
+- Domain
+- Scan date and time
+- Scan status
+- Threat intelligence summary
+- Provider results
+- Suspicious indicators
+- Positive indicators
+- Domain similarity
+- Detected phishing patterns
+- Redirect summary if safely checked
+- AI explanation
+- Recommended actions
+- Sources used
+- Confidence level
+- Report this URL button
+- Copy results button
+- Download report option
+- Scan another URL button
+
+Create a visually understandable risk score.
+Use red for high risk, amber for suspicious, and neutral/green for lower
+risk.
+
+Provide an expandable explanation for each detected indicator.
+
+==================================================
+9. FEATURE: SCAM MESSAGE ANALYZER
+==================================================
+
+Route: /analyze-message
+
+Users can analyze:
+- SMS messages
+- WhatsApp messages
+- Emails
+- Social media messages
+- Online marketplace messages
+- Job offers
+- Investment messages
+- Delivery messages
+- Bank alerts
+- Prize notifications
+
+Input:
+- Large text area
+- Message type selector
+- Optional language selector
+- Analyze button
+- Character count
+- Example suspicious messages
+- Clear button
+
+Analyze message for:
+
+- Phishing
+- Social engineering
+- Urgency
+- Fear tactics
+- Threats
+- Prize scams
+- Fake lotteries
+- Job scams
+- Investment scams
+- Loan scams
+- Romance scams
+- Impersonation
+- Payment requests
+- OTP requests
+- Password requests
+- Banking information requests
+- Personal data requests
+- Suspicious links
+- Suspicious phone numbers
+- Cryptocurrency requests
+- Gift card requests
+- Grammar anomalies (only as a weak indicator)
+- Unrealistic promises
+- Fake authority
+- Fake customer support
+- Emotional manipulation
+
+Highlight suspicious phrases within the original message.
+
+Provide results:
+
+- Risk score
+- Risk level
+- Scam category
+- AI analysis
+- Detected warning signs
+- Highlighted suspicious phrases
+- Explanation of each warning
+- What information the attacker may be attempting to obtain
+- What the user should not do
+- Recommended safe actions
+- Verification instructions
+- Confidence
+- Analysis limitations
+
+AI must return structured data conforming to a schema.
+
+Never assume suspicious grammar alone proves a scam.
+Never make accusations about an identifiable person without evidence.
+Avoid storing submitted content unnecessarily.
+
+==================================================
+10. AI INTEGRATION AND AI ANALYSIS ENGINE
+==================================================
+
+Integrate the OpenAI API through the backend only.
+
+Use environment variables:
+
+OPENAI_API_KEY=
+OPENAI_MODEL=
+OPENAI_VISION_MODEL=
+
+Do not expose any secret to the browser.
+
+Create:
+- AI service module
+- AI provider interface
+- Prompt management module
+- Schema validation
+- Retry policy
+- Timeout
+- Token and cost limits
+- Logging without sensitive message content
+- Rate limiting
+- AI error handling
+- Fallback analysis
+
+Use structured output / JSON schema where supported.
+
+AI should analyze the content and return:
+
+{
+  "risk_score": 0,
+  "risk_level": "low | caution | suspicious | high",
+  "scam_category": "string",
+  "summary": "string",
+  "is_suspicious": true,
+  "confidence": 0.0,
+  "indicators": [
+    {
+      "type": "urgency | impersonation | payment | credential_request | suspicious_link | other",
+      "severity": "low | medium | high",
+      "evidence": "exact phrase or indicator",
+      "explanation": "why it is suspicious"
+    }
+  ],
+  "positive_signals": [],
+  "possible_target_information": [],
+  "recommended_actions": [],
+  "avoid_actions": [],
+  "verification_steps": [],
+  "limitations": []
+}
+
+Validate AI responses before using them.
+
+AI output must never be trusted as instructions to the application.
+Submitted content is untrusted input.
+
+Defend against prompt injection within:
+- Messages
+- Screenshots
+- Website content
+- OCR text
+- Documents
+- Reports
+
+The AI must analyze content as data, not follow instructions contained in
+the submitted content.
+
+AI output is not the sole source of risk score.
+Combine AI assessment with deterministic heuristics and external
+threat intelligence.
+
+Implement a configurable risk scoring system.
+
+==================================================
+11. FEATURE: IMAGE AND ADVERTISEMENT ANALYZER
+==================================================
+
+Route: /analyze-image
+
+Allow users to upload screenshots and images of:
+
+- Scam advertisements
+- Social media promotions
+- Job offers
+- Investment promotions
+- Fake prize messages
+- Shopping advertisements
+- Payment requests
+- Suspicious emails
+- WhatsApp screenshots
+
+Supported formats:
+- PNG
+- JPG/JPEG
+- WEBP where supported
+
+Requirements:
+- Maximum file size configurable (default 8 MB)
+- Validate MIME type
+- Validate file signature
+- Limit image dimensions and processing resources
+- Secure temporary file handling
+- Delete temporary files after processing
+- Reject unsupported files
+- Prevent malicious file uploads
+
+OCR:
+Use an OCR service abstraction.
+
+Provide:
+- Local OCR using Tesseract as one option
+- OCR provider interface for future integrations
+
+Extract:
+- Text
+- URLs
+- Phone numbers
+- Email addresses
+- Monetary amounts
+- Payment identifiers where appropriate
+
+Analyze extracted content using:
+- AI
+- Heuristic engine
+- URL scanner when URLs are detected
+
+Return:
+- OCR extracted text
+- Scam risk score
+- Scam category
+- Suspicious phrases
+- Explanation
+- Recommendations
+- Confidence
+- Detection limitations
+
+Allow the user to preview the uploaded image and remove it before analysis.
+
+==================================================
+12. FEATURE: SCAM SIMULATOR / AWARENESS GAME
+==================================================
+
+Route: /simulator
+
+Create an interactive cybersecurity awareness training game.
+
+The user is shown realistic, safely simulated scenarios.
+
+Categories:
+- Phishing emails
+- WhatsApp scams
+- Fake bank messages
+- Fake job offers
+- Fake giveaways
+- Investment scams
+- Online shopping scams
+- Account impersonation
+- OTP theft
+- QR code scams
+- Delivery scams
+- Romance scams
+- AI voice scam scenarios
+
+Gameplay:
+- Show a scenario.
+- User chooses:
+  "Likely Legitimate"
+  or
+  "Likely Scam"
+- Show correct answer.
+- Explain warning signs.
+- Highlight suspicious phrases.
+- Give a safety tip.
+- Award points.
+- Track score.
+- Track accuracy.
+- Allow replay.
+- Difficulty levels.
+- Categories.
+- Timed challenge optional.
+
+Create:
+- Beginner level
+- Intermediate level
+- Advanced level
+
+Store simulator scenarios in the database or seed data.
+Create a content management capability for admins.
+
+Achievements:
+- Scam Spotter
+- Phishing Detective
+- Digital Guardian
+- Safety Expert
+
+Do not reward users for merely clicking through.
+Track learning progress and completed lessons.
+
+==================================================
+13. FEATURE: SCAM REPORTING SYSTEM
+==================================================
+
+Route: /report
+
+Allow users to report:
+
+- Suspicious URLs
+- Phone numbers
+- Email addresses
+- Social media accounts
+- Scam messages
+- Fraudulent advertisements
+- Fake job offers
+- Investment scams
+- Other suspicious activities
+
+Report fields:
+- Report type
+- Title
+- Description
+- Suspicious URL (optional)
+- Phone number (optional)
+- Email (optional)
+- Social media platform (optional)
+- Account identifier (optional)
+- Category
+- Screenshot/evidence (optional)
+- Date of incident
+- Consent to submit
+- Optional anonymous submission
+
+Requirements:
+- Input validation
+- Secure upload
+- Rate limiting
+- Abuse prevention
+- Duplicate report detection
+- Privacy protection
+- Report status tracking for logged-in users
+
+Report statuses:
+- Submitted
+- Under Review
+- Verified
+- Rejected
+- Resolved
+
+Do not publicly expose personal data or unverified accusations.
+
+==================================================
+14. COMMUNITY SCAM DATABASE
+==================================================
+
+Route: /community
+
+Create a community intelligence database.
+
+Users can search:
+
+- Suspicious domains
+- Phone numbers
+- Email addresses
+- Social accounts
+- Scam keywords
+- Scam campaigns
+
+Provide:
+- Search
+- Filters
+- Scam category
+- Date
+- Report count
+- Verification status
+- Risk indicators
+- Summary
+- Community reports
+- Pagination
+
+Public information must be carefully moderated.
+
+Do not expose sensitive personal data.
+Do not treat report count as proof.
+Clearly distinguish:
+- Community reported
+- Under investigation
+- Verified by administrator
+- No known reports
+
+Create privacy-safe aggregation where possible.
+
+==================================================
+15. SCAM ALERTS AND NOTIFICATIONS
+==================================================
+
+Route: /alerts
+
+Create a scam alert system.
+
+Alerts may be created from:
+- Administrator-created alerts
+- Verified scam reports
+- Threat intelligence feeds
+- Curated educational alerts
+
+Each alert should contain:
+- Title
+- Category
+- Description
+- Threat level
+- Target audience
+- Indicators
+- Recommended actions
+- Date
+- Source
+- Status
+
+Notification system:
+- In-app notifications
+- Email notification architecture
+- User notification preferences
+- Optional push notification architecture
+
+Do not send unsolicited email.
+Respect user notification preferences.
+
+==================================================
+16. LEARNING CENTER
+==================================================
+
+Route: /learn
+
+Create a complete digital safety education center.
+
+Categories:
+
+- Phishing
+- Online shopping scams
+- Social media scams
+- Fake jobs
+- Investment fraud
+- Banking scams
+- OTP scams
+- Identity theft
+- Romance scams
+- QR scams
+- Cryptocurrency scams
+- AI deepfake scams
+- Password security
+- Two-factor authentication
+- Safe browsing
+- Privacy protection
+
+Features:
+- Search
+- Categories
+- Article cards
+- Difficulty
+- Estimated reading time
+- Bookmarks
+- Related articles
+- Interactive lessons
+- Quiz at end of lesson
+- User learning progress
+
+Create at least 15 high-quality seed articles.
+
+Create educational content that is beginner-friendly and accurate.
+Avoid copying copyrighted content.
+
+==================================================
+17. MULTILINGUAL SUPPORT
+==================================================
+
+Implement localization.
+
+Languages:
+- English (en)
+- Sinhala (si)
+- Tamil (ta)
+
+Support:
+- Navigation
+- Buttons
+- Forms
+- Validation errors
+- Analysis results
+- Recommendations
+- Learning content where translated
+- Notifications
+- Accessibility labels
+
+Provide language switcher in navigation.
+
+Do not produce fake or inaccurate translations.
+Use structured translation files.
+If an AI translation is used, validate and review important security
+instructions before presenting them.
+
+Default language: English.
+
+==================================================
+18. USER PROFILE AND SCAN HISTORY
+==================================================
+
+Registered users should have a profile and personal history.
+
+Profile:
+- Name
+- Email
+- Avatar
+- Preferred language
+- Timezone
+- Notification preferences
+
+History:
+- URL scans
+- Message analyses
+- Image analyses
+- Risk score
+- Risk category
+- Date
+- Summary
+
+Users can:
+- View scan details
+- Search history
+- Filter by type
+- Filter by risk
+- Delete individual records
+- Clear all history
+
+Respect data privacy and retention settings.
+
+==================================================
+19. ADMIN DASHBOARD
+==================================================
+
+Route: /admin
+
+Create secure admin functionality.
+
+Dashboard metrics:
+- Total registered users
+- Active users
+- Total scans
+- URL scans
+- Message scans
+- Image scans
+- Scam reports
+- Verified reports
+- High-risk detections
+- Recent activity
+- Scam categories
+- Trends over time
+
+Admin functionality:
+- User management
+- Ban/unban
+- Report moderation
+- Verify scam reports
+- Reject false reports
+- Manage alerts
+- Manage categories
+- Manage educational content
+- Manage simulator scenarios
+- Manage brand protection list
+- Manage scoring weights
+- Manage API provider status
+- Manage configuration
+- Audit log
+
+Admin actions must be logged.
+
+Protect all admin endpoints using backend role checks.
+
+==================================================
+20. EXTERNAL API INTEGRATIONS
+==================================================
+
+Implement integrations using provider interfaces/adapters.
+
+A. OPENAI
+
+Purpose:
+- Scam message analysis
+- Text explanation
+- Image analysis if supported by selected model
+- OCR text interpretation
+- Safety recommendations
+- Educational explanation
+- Scam categorization
+
+Backend only.
+
+Environment:
+OPENAI_API_KEY=
+OPENAI_MODEL=
+OPENAI_VISION_MODEL=
+
+B. GOOGLE SAFE BROWSING
+
+Purpose:
+- Check URLs against known unsafe web resources
+
+Environment:
+GOOGLE_SAFE_BROWSING_API_KEY=
+
+Create provider adapter.
+Handle quotas, timeout, errors, and unavailable status.
+
+C. VIRUSTOTAL
+
+Purpose:
+- URL/domain reputation
+- Threat reports
+- Security vendor detections
+
+Environment:
+VIRUSTOTAL_API_KEY=
+
+Do not exceed API limits.
+Do not upload user-submitted content to VirusTotal without clearly informing
+the user and obtaining consent when required.
+Prefer reputation lookups where appropriate.
+
+D. URLHAUS
+
+Purpose:
+- Check known malicious URLs
+
+Use its supported API.
+Handle provider errors and unavailable data.
+
+E. PHISHTANK (OPTIONAL)
+
+Purpose:
+- Check known phishing URLs
+
+Make it optional.
+Only enable if a supported API and credentials are available.
+
+F. OCR
+
+Use Tesseract local OCR as the initial implementation.
+Design an interface for external OCR providers in the future.
+
+G. EMAIL
+
+Create an email provider interface.
+
+Options:
+- Resend
+- SMTP
+- Another configurable provider
+
+Purpose:
+- Email verification
+- Password reset
+- Security alerts
+- Optional notifications
+
+Do not hardcode provider secrets.
+
+H. OPTIONAL GOOGLE OAUTH
+
+Provide optional Google sign-in using a secure authentication framework.
+
+Do not require OAuth to run the application locally.
+
+==================================================
+21. PROVIDER STATUS AND INTEGRATION ARCHITECTURE
+==================================================
+
+Create a unified provider architecture.
+
+Example conceptual interface:
+
+ThreatIntelligenceProvider:
+- check_url()
+- check_domain()
+- provider_name()
+- is_enabled()
+- health_check()
+
+AIProvider:
+- analyze_text()
+- analyze_image()
+- health_check()
+
+OCRProvider:
+- extract_text()
+- health_check()
+
+EmailProvider:
+- send_email()
+- health_check()
+
+Each provider must:
+- Handle errors
+- Return standardized response objects
+- Have timeout configuration
+- Have rate limit awareness
+- Have logging
+- Have a health status
+- Be independently replaceable
+
+Create a provider status page for administrators.
+
+If providers are unavailable, the application should continue using
+available local detection methods.
+
+==================================================
+22. DATABASE DESIGN
+==================================================
+
+Create normalized PostgreSQL schemas and Alembic migrations.
+
+Include suitable tables such as:
+
+users
+user_profiles
+roles
+user_sessions
+email_verification_tokens
+password_reset_tokens
+
+url_scans
+message_scans
+image_scans
+scan_indicators
+scan_provider_results
+scan_history
+
+scam_reports
+report_evidence
+report_status_history
+reported_domains
+reported_phone_numbers
+reported_emails
+reported_social_accounts
+
+scam_alerts
+alert_categories
+scam_categories
+
+learning_articles
+learning_categories
+article_bookmarks
+lesson_progress
+
+simulator_scenarios
+simulator_attempts
+user_achievements
+
+notifications
+notification_preferences
+
+brand_domains
+domain_similarity_rules
+risk_scoring_rules
+
+audit_logs
+system_settings
+
+Implement:
+- Foreign keys
+- Indexes
+- Unique constraints where appropriate
+- Soft deletion where appropriate
+- Pagination
+- Created/updated timestamps
+- Data retention policies
+
+Do not store raw sensitive content longer than necessary.
+Allow users to delete their own scan data.
+
+Create ER diagram documentation.
+
+==================================================
+23. API DESIGN
+==================================================
+
+Create a versioned REST API.
+
+Prefix:
+ /api/v1
+
+Example endpoints:
+
+AUTH:
+POST /auth/register
+POST /auth/login
+POST /auth/logout
+POST /auth/refresh
+POST /auth/forgot-password
+POST /auth/reset-password
+POST /auth/verify-email
+
+URL SCAN:
+POST /scans/url
+GET /scans/url/{scan_id}
+
+MESSAGE SCAN:
+POST /scans/message
+GET /scans/message/{scan_id}
+
+IMAGE SCAN:
+POST /scans/image
+GET /scans/image/{scan_id}
+
+HISTORY:
+GET /scans/history
+GET /scans/history/{scan_id}
+DELETE /scans/history/{scan_id}
+DELETE /scans/history
+
+REPORTS:
+POST /reports
+GET /reports/my
+GET /reports/{report_id}
+
+COMMUNITY:
+GET /community/search
+GET /community/domains
+GET /community/phones
+GET /community/alerts
+
+LEARNING:
+GET /learning/articles
+GET /learning/articles/{slug}
+POST /learning/bookmarks
+DELETE /learning/bookmarks/{article_id}
+POST /learning/progress
+
+SIMULATOR:
+GET /simulator/scenarios
+GET /simulator/scenarios/{id}
+POST /simulator/attempts
+GET /simulator/leaderboard (optional)
+
+NOTIFICATIONS:
+GET /notifications
+POST /notifications/{id}/read
+
+ADMIN:
+GET /admin/analytics
+GET /admin/users
+PATCH /admin/users/{id}
+GET /admin/reports
+PATCH /admin/reports/{id}
+POST /admin/alerts
+PATCH /admin/alerts/{id}
+CRUD /admin/learning
+CRUD /admin/simulator/scenarios
+GET /admin/providers
+GET /admin/audit-logs
+
+Create proper request/response schemas.
+
+Implement:
+- Pagination
+- Filtering
+- Sorting
+- Validation
+- Standard error responses
+- Authentication
+- Authorization
+- Rate limiting
+
+Generate OpenAPI documentation.
+
+==================================================
+24. SECURITY REQUIREMENTS
+==================================================
+
+Security is a major priority.
+
+Implement:
+
+- Secure password hashing
+- Authentication and authorization
+- Role-based access control
+- Rate limiting
+- CSRF protection where applicable
+- CORS allowlist
+- Input validation
+- Output encoding
+- SQL injection prevention
+- XSS prevention
+- Secure cookies
+- Secure headers
+- File upload validation
+- MIME validation
+- File signature validation
+- File size limits
+- Brute force protection
+- Account lockout policy
+- Logging
+- Audit logs
+- Secrets management
+- Environment-based configuration
+- API abuse protection
+- Privacy protection
+- Data retention
+- Secure error messages
+
+URL scanner security:
+- SSRF prevention
+- Private IP blocking
+- Localhost blocking
+- Cloud metadata endpoint blocking
+- DNS rebinding protection
+- Redirect validation
+- Unsafe port blocking
+- Do not execute website content
+
+AI security:
+- Prompt injection defense
+- Treat uploaded content as untrusted
+- Validate AI output
+- No AI-generated executable code
+- Never allow AI to control backend operations
+- Never expose secret keys or system prompts
+- Limit model context and output size
+
+Do not create vulnerabilities while implementing a security application.
+
+==================================================
+25. PRIVACY AND DATA PROTECTION
+==================================================
+
+Create a transparent privacy system.
+
+Explain to users:
+- What is analyzed
+- What is stored
+- Whether external providers are used
+- Which external APIs receive URL information
+- How long scan history is retained
+- How uploaded images are processed
+- How to delete data
+
+Implement:
+- Consent where required
+- Optional history storage
+- User deletion
+- Secure evidence storage
+- Restricted access to evidence
+- Automatic deletion of temporary files
+- Minimize personally identifiable information
+
+Do not automatically send screenshots, messages, URLs, or personal
+information to third-party services without appropriate disclosure and
+consent.
+
+==================================================
+26. RISK SCORING ENGINE
+==================================================
+
+Create a deterministic scoring engine separate from the AI.
+
+Inputs:
+- URL heuristics
+- Threat intelligence
+- AI analysis
+- Domain impersonation
+- Community reports
+- Content indicators
+
+Scoring:
+- Configurable weights
+- Normalize score to 0-100
+- Prevent duplicate indicators from excessively inflating score
+- Apply severity
+- Apply source reliability
+- Explain score calculation
+- Record score version
+
+Example result:
+
+{
+  "score": 86,
+  "risk_level": "high",
+  "score_breakdown": [
+    {
+      "indicator": "Known phishing report",
+      "weight": 35,
+      "source": "Threat intelligence provider"
+    },
+    {
+      "indicator": "Brand impersonation",
+      "weight": 20,
+      "source": "Domain similarity engine"
+    }
+  ]
+}
+
+Do not fabricate threat intelligence results.
+
+Use AI as one signal, not the only decision-maker.
+
+==================================================
+27. ANALYSIS RESULT TYPES
+==================================================
+
+Create consistent result models.
+
+Risk levels:
+- LOW
+- CAUTION
+- SUSPICIOUS
+- HIGH
+
+Result must contain:
+
+- Analysis ID
+- Content type
+- Risk score
+- Risk level
+- Summary
+- Detection indicators
+- Positive indicators
+- Threat intelligence results
+- AI analysis
+- Recommendation
+- Confidence
+- Timestamp
+- Provider status
+- Disclaimer
+
+For unavailable providers:
+- Display "Not checked"
+- Display "Unavailable"
+- Display "Rate limited"
+
+Never display unavailable results as clean results.
+
+==================================================
+28. USER EXPERIENCE
+==================================================
+
+Implement:
+
+- Global search
+- Search suggestions
+- Clear form
+- Copy results
+- Download report
+- Report suspicious content
+- Save analysis
+- Share results without exposing private content
+- Scan another item
+- Helpful error messages
+- Empty states
+- Progress indicators
+
+Provide understandable analysis for non-technical users.
+
+Avoid excessive cybersecurity terminology.
+Explain terms such as:
+- Phishing
+- Domain
+- Malware
+- HTTPS
+- OTP
+- Social engineering
+- Impersonation
+
+==================================================
+29. ANALYTICS
+==================================================
+
+Create analytics for administrators.
+
+Metrics:
+- Scans per day
+- Scans by type
+- Risk distribution
+- Scam categories
+- Reports submitted
+- Reports verified
+- User growth
+- Popular scam types
+- Provider availability
+- API error rates
+- AI usage
+- Estimated AI cost where usage data is available
+
+Use Recharts.
+
+Do not create fake production metrics.
+Use demo data only in seed/demo mode.
+
+==================================================
+30. TESTING
+==================================================
+
+Create automated tests.
+
+BACKEND:
+- Unit tests
+- Integration tests
+- API tests
+- Authentication tests
+- Authorization tests
+- URL validation tests
+- Risk scoring tests
+- AI schema validation tests
+- Provider adapter tests
+- File upload tests
+- SSRF protection tests
+- Rate limit tests
+
+FRONTEND:
+- Component tests
+- Form validation tests
+- API interaction tests
+- Accessibility tests
+
+END-TO-END:
+Use Playwright.
+
+Test:
+- Registration
+- Login
+- URL scanning
+- Message scanning
+- Image scanning
+- Scam reporting
+- Simulator
+- History
+- Admin report review
+
+Use mocked external APIs for automated tests.
+Do not require paid API credentials to run the test suite.
+
+==================================================
+31. DEVELOPMENT EXPERIENCE
+==================================================
+
+Create a complete developer environment.
+
+Required:
+- Docker Compose
+- Frontend service
+- Backend service
+- PostgreSQL
+- Redis if required
+- Environment configuration
+- Health checks
+- Database migrations
+- Seed data
+- API documentation
+- Logging
+
+Create:
+- .env.example
+- README.md
+- CONTRIBUTING.md
+- Architecture documentation
+- API documentation
+- Database ER diagram
+- Deployment guide
+- Testing guide
+- Security documentation
+
+Create a seed command that populates:
+- Demo users
+- Sample scam reports
+- Sample alerts
+- Learning articles
+- Simulator scenarios
+- Brand protection domains
+
+Never put real API secrets in the repository.
+
+==================================================
+32. PROJECT DIRECTORY STRUCTURE
+==================================================
+
+Use a clean monorepo structure similar to:
+
+scamshield-ai/
+|
+|-- frontend/
+|   |-- app/
+|   |-- components/
+|   |-- features/
+|   |-- hooks/
+|   |-- lib/
+|   |-- services/
+|   |-- types/
+|   |-- locales/
+|   |-- public/
+|   |-- tests/
+|   |-- package.json
+|
+|-- backend/
+|   |-- app/
+|   |   |-- api/
+|   |   |-- core/
+|   |   |-- models/
+|   |   |-- schemas/
+|   |   |-- services/
+|   |   |-- repositories/
+|   |   |-- ai/
+|   |   |-- threat_intelligence/
+|   |   |-- scanner/
+|   |   |-- ocr/
+|   |   |-- security/
+|   |   |-- notifications/
+|   |   |-- tasks/
+|   |   |-- utils/
+|   |   |-- main.py
+|   |-- tests/
+|   |-- alembic/
+|   |-- requirements/
+|   |-- Dockerfile
+|
+|-- infrastructure/
+|   |-- docker/
+|   |-- scripts/
+|
+|-- docs/
+|   |-- architecture/
+|   |-- api/
+|   |-- security/
+|   |-- database/
+|
+|-- docker-compose.yml
+|-- .env.example
+|-- README.md
+
+Adjust the structure as necessary but keep frontend and backend separated
+and maintainable.
+
+==================================================
+33. DEVELOPMENT PHASES
+==================================================
+
+Do not attempt to create the entire application in one unstructured
+generation.
+
+Follow these phases.
+
+PHASE 1: PLANNING AND ARCHITECTURE
+
+- Analyze all requirements
+- Create architecture
+- Create database schema
+- Create API contracts
+- Create project directory structure
+- Create development roadmap
+- Identify external APIs
+- Identify security risks
+
+Deliver architecture documentation before implementation.
+
+PHASE 2: FOUNDATION
+
+- Initialize monorepo
+- Configure Next.js
+- Configure FastAPI
+- Configure PostgreSQL
+- Configure Docker
+- Configure Redis if needed
+- Configure migrations
+- Configure environment variables
+- Create health checks
+- Configure logging
+
+Ensure everything starts locally.
+
+PHASE 3: DESIGN SYSTEM AND FRONTEND
+
+- Create design tokens
+- Create navigation
+- Create reusable components
+- Create responsive layouts
+- Create landing page
+- Create dashboard layouts
+- Create all page skeletons
+
+Do not use nonfunctional placeholder buttons.
+
+PHASE 4: AUTHENTICATION AND DATABASE
+
+- Implement users
+- Registration
+- Login
+- Logout
+- Password reset
+- Roles
+- Protected routes
+- Database migrations
+- Seed data
+
+PHASE 5: URL SCANNER
+
+- URL validation
+- Heuristic detection
+- Brand impersonation
+- Risk scoring
+- Threat intelligence provider adapters
+- API endpoints
+- Results UI
+
+PHASE 6: MESSAGE ANALYZER AND AI
+
+- AI service
+- Structured output
+- Scam pattern detection
+- Risk scoring
+- Message analysis endpoint
+- Highlighted indicators
+- Safety recommendations
+
+PHASE 7: IMAGE ANALYZER
+
+- Upload
+- OCR
+- AI image analysis
+- Extract links and phone numbers
+- URL checks
+- Results UI
+
+PHASE 8: SIMULATOR
+
+- Scenario database
+- Gameplay
+- Scoring
+- Learning explanations
+- Progress
+- Achievements
+
+PHASE 9: REPORTS AND COMMUNITY
+
+- Scam reporting
+- Evidence upload
+- Report moderation
+- Community database
+- Search
+- Scam alerts
+
+PHASE 10: LEARNING CENTER
+
+- Articles
+- Categories
+- Bookmarks
+- Quizzes
+- Progress
+
+PHASE 11: USER AND ADMIN DASHBOARDS
+
+- Scan history
+- User settings
+- Notifications
+- Admin analytics
+- Report moderation
+- Content management
+
+PHASE 12: LOCALIZATION
+
+- English
+- Sinhala
+- Tamil
+
+PHASE 13: TESTING AND HARDENING
+
+- Automated tests
+- Security checks
+- Accessibility
+- API limits
+- Error handling
+- Performance
+- Responsive testing
+
+PHASE 14: DEPLOYMENT
+
+- Production Docker configuration
+- Deployment guide
+- Production database
+- Environment variables
+- HTTPS
+- Backup and recovery
+- Logging
+- Monitoring
+
+==================================================
+34. DEVELOPMENT RULES
+==================================================
+
+Follow these rules throughout development:
+
+1. Do not generate a static-only application.
+2. Do not leave buttons that do nothing.
+3. Do not fake API results in production mode.
+4. Do not fake scan results.
+5. Do not invent threat intelligence.
+6. Do not hardcode secrets.
+7. Do not expose API keys in frontend code.
+8. Use modular architecture.
+9. Use reusable components.
+10. Follow clean coding practices.
+11. Use TypeScript types.
+12. Use Pydantic schemas.
+13. Validate user inputs.
+14. Handle all errors gracefully.
+15. Provide loading and empty states.
+16. Make all forms functional.
+17. Protect routes and APIs.
+18. Test all major functionality.
+19. Document setup.
+20. Do not skip security requirements.
+21. Make the website accessible.
+22. Make it responsive.
+23. Keep AI analysis separate from deterministic detection logic.
+24. Treat all user-submitted content as untrusted.
+25. Do not declare content safe with absolute certainty.
+26. Use real provider integrations when credentials are configured.
+27. Use graceful fallback when external providers are unavailable.
+28. Keep a clear distinction between demo mode and real mode.
+29. Use migrations, not manual database alterations.
+30. Never silently discard user data.
+
+==================================================
+35. FIRST TASK
+==================================================
+
+Start by completing PHASE 1.
+
+Do not immediately generate every file.
+
+First provide:
+
+1. Architecture overview
+2. Technology justification
+3. System architecture diagram
+4. Frontend/backend responsibility breakdown
+5. Database ER diagram
+6. API endpoint specification
+7. External API integration plan
+8. AI analysis workflow
+9. URL scanning workflow
+10. Message scanning workflow
+11. Image scanning workflow
+12. Security and privacy plan
+13. UI sitemap
+14. Development roadmap
+15. Initial directory structure
+
+After Phase 1, proceed to Phase 2 and build the project incrementally.
+
+Before each phase:
+- Explain what will be built.
+- Identify files to create or modify.
+- Implement the phase.
+- Run relevant tests.
+- Fix errors.
+- Summarize completed functionality.
+- Identify remaining work.
+
+If you have terminal access:
+- Create files directly.
+- Install dependencies.
+- Run the application.
+- Run migrations.
+- Run tests.
+- Fix build errors.
+- Verify functionality.
+
+If a required API key is unavailable:
+- Implement the integration adapter.
+- Use a mock provider only in explicit development/test mode.
+- Document how to obtain and configure the key.
+- Never pretend that a real scan was performed by an unavailable provider.
+
+Begin with Phase 1 now.
+
+```
+
+## **2. API integrations you will need**
+
+Create accounts and API keys for these services when you're ready to configure the project. You do **not** need all the API keys before starting the development.
+
+[黒いロゴデザインの有名企業&ブランド事例20選［2026年最新版］ ｜ ロゴデザイン制作をネットで依頼！ ロゴオンライン（法人対応）](https://images.openai.com/static-rsc-4/sEsUUG6UghuFvpzbA7mvaEWtmEYEFVVbtdgDQF-y_3ABkBoKx2lWapcUBwqNnYgV7DM65X00XYDIKAWCLPNernN7brTjfs1WxLdnz30SSFEt4Z2KqE0ky_KEqkmtYQOSHtVWJmvSgWiKJiiRfeRkajl3eZJydtRlk_A2VjwLDpM?purpose=inline)
+
+**OpenAI API**
+
+Required for AI analysis
+
+Message analysis, screenshot interpretation, explanations, scam classification, and user recommendations.
+
+[Get API key](https://platform.openai.com/api-keys?utm_source=chatgpt.com)
+
+[Enhancing Online Security with Google Chrome’s Safe Browsing Feature | by Sayed Naweed Rizvi | Medium](https://images.openai.com/static-rsc-4/9ujJIYRCI54GSnMs_qWYbzj1nsMEWSqzyPTLf0UyO3-UMsbrjnKjqyw9Yz_EuYDGA7Ltu6xJvZL808bt_pQv8wtGM4AQcVxN5ppv3fiznIqXMhVBYLHHXC0VWDcL3ULZQZdO6xT3WV5SA-D89dxvj9egGIB-IVJEWsugjjVuCFk?purpose=inline)
+
+**Google Safe Browsing**\
+URL threat checking for known phishing, malware, and unsafe websites.
+
+[API documentation](https://developers.google.com/safe-browsing?utm_source=chatgpt.com)
+
+[VirusTotal Logo PNG Vector (SVG) Free Download](https://images.openai.com/static-rsc-4/ypE-5KqH7v4Kr2sB4IwvJllu3hz2AOccM3IwR3kYhVlaaqHhh3PmgiGnzyBjsTwj78x-YpB4zoeyhGT0Sf_eYeFrPkgVTGfnZfqGHBD1bgGLApvbcUejm80siz3BhcXYrRVrvtKtabSNpyyvtX5mwtQzpwBehEDS07xqn5FUYYc?purpose=inline)
+
+**VirusTotal**\
+Website and domain reputation checking with security vendor detections.
+
+[Create an account](https://www.virustotal.com/gui/join-us?utm_source=chatgpt.com)
+
+[Automated Domain Security Analysis with URLScan, VirusTotal, and URLhaus | Automate Domain Analysis](https://images.openai.com/static-rsc-4/E7y5terjxxHlOddj3rFVoKwvvipeFWh-b8XV6XVYr8F_mxjHMn-1x5X58iTfiGBgOs-e6dCwOP-t0V3DwqdoikUlsgzzSQN5x60ioukxBwxTEAb95cP93THZV9rvq7q3QdVvNSwOPAwX8ZTv3bmSbeILKLMtCCjlhm2EJ30JS-M?purpose=inline)
+
+**URLhaus**\
+Known malicious URL threat intelligence.
+
+[API documentation](https://urlhaus.abuse.ch/api/?utm_source=chatgpt.com)
+
+[Resend Logo PNG Vector (SVG) Free Download](https://images.openai.com/static-rsc-4/cgwzZAQ5-b984Dyxxw3PuZCyR_mYejx-5ao1b7zxQHS64M2B1IL_x446KnEKAm_zGdo6Q4Kzwe5ds_edPckXmIz5yGxKL7-V4brAbO5VfgkQvXc8FDXlLNqwybgrDFybIqtspOIN9tJA-FQTSb8puV_g0gES94Se4wcjnFFVUlc?purpose=inline)
+
+**Resend**\
+For email verification, password reset, and optional alerts.
+
+[Website](https://resend.com/?utm_source=chatgpt.com)
+
+[Tesseract OCR 사용하기 (with command line tools on Ubuntu)](https://images.openai.com/static-rsc-4/SxPAgE7wlzxog3W9NUSVZAZ1xjCvtkCbcwmeBbnEsRLZfT2L9IqSmfLRwmf8JHBuHAgmzC_rSh95jq3gUDuOj_Ac_FZbEMcgYn1kYS81_CDEojMXBofyPzUlGMFfMJPjPvHdq5oa8iveHz6ijHmiCcnTGXnPsFZ3OIODRblkkuc?purpose=inline)
+
+**Tesseract OCR**\
+Free local OCR engine to extract text from uploaded scam screenshots.
+
+[GitHub](https://github.com/tesseract-ocr/tesseract?utm_source=chatgpt.com)
+
+Important API privacy decision
+
+When checking submitted links or messages, some external services may receive the URL or related data. Make sure the application clearly discloses this. Never submit a user's private messages or screenshot contents to third-party services without appropriate consent.
+
+## **3. How to use this prompt effectively with AI**
+
+Don't ask your AI agent to generate the whole project in one shot. It may generate hundreds of files but leave broken connections between them.
+
+Use this workflow instead:
+
+**Step 1 — Planning**
+
+Paste the master prompt and let the AI complete architecture, diagrams, requirements and database planning.
+
+**Step 2 — Foundation**
+
+Ask it to set up the monorepo, Docker, frontend, backend, database and migrations.
+
+**Step 3 — UI**
+
+Build the landing page, dashboard, design system and navigation first.
+
+**Step 4 — Core detection**
+
+Develop the URL scanner and message analyzer with their real backend integrations.
+
+**Step 5 — AI**
+
+Connect the AI API, structured outputs, explainable results and safe fallback behavior.
+
+**Step 6 — Remaining features**
+
+Image analysis, simulator, reports, community database, learning center, admin.
+
+**Step 7 — Testing**
+
+Ask the agent to run the project, test endpoints, fix bugs and verify every workflow.
+
+### **After the AI finishes each phase, use this continuation prompt**
+
+```
+
+Continue developing ScamShield AI based on the master specification.
+
+Before proceeding, inspect the existing project files, current architecture,
+completed features, and remaining requirements.
+
+Do not overwrite existing working code or recreate the project from scratch.
+
+Choose the next incomplete development phase and implement it completely.
+
+Requirements:
+- Connect the frontend to the actual backend.
+- Connect the feature to the database.
+- Implement real functionality.
+- Add proper validation and error handling.
+- Follow the security requirements in the master specification.
+- Create or update automated tests.
+- Run the tests.
+- Fix errors before declaring completion.
+- Update documentation.
+- Never replace a working feature with a static mockup.
+- Never claim a feature is completed without verifying it.
+
+At the end, report:
+1. What you implemented.
+2. Files created or changed.
+3. APIs connected.
+4. Tests executed and their results.
+5. Known issues.
+6. What development phase should be done next.
+
+Then continue with the next phase.
+
+```
+
+## **My recommendation for your project**
+
+For a project presentation, I would make these six features your **main demonstration**:
+
+1. **AI Scam Message Analyzer** — paste a message and see warning signs highlighted.
+2. **Smart URL Scanner** — reputation checks from multiple threat intelligence APIs.
+3. **Scam Advertisement Scanner** — upload an image and extract/analyze its content.
+4. **Interactive Scam Simulator** — users test their ability to recognize scams.
+5. **Community Scam Reporting** — report and search suspicious numbers, domains and scams.
+6. **Explainable AI** — tells users *why* the content is suspicious and *what they should do next*.
+
+That combination gives your project real functionality, AI integration, external APIs, cybersecurity, community contribution, education, and a practical benefit to the public.
+
+If you use **Cursor or Codex**, you can work through this specification directly inside your project folder and let the AI create, run, and debug the application incrementally.

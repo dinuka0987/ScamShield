@@ -1,11 +1,11 @@
-# ScamShield ownership
+# ScamShield AI ownership
 
-The project has two members. Coordinate shared changes through the interface in CONTRACTS.md.
+The user authorized replacing V1 with `docs/specification.txt`. Coordinate shared changes through CONTRACTS.md and GitHub.
 
-- Member 1 owns project setup, package and lockfiles, .gitignore, AGENTS.md, CONTRACTS.md, README.md, scripts/, src/analysis/, tests/core/, and integration.
-- Member 2 owns index.html, styles/, src/web/, tests/acceptance/, tests/browser/, docs/demo.md, and docs/member-2.md.
+- Member 1 owns setup, package/lockfiles, .gitignore, AGENTS.md, CONTRACTS.md, README.md, backend/, infrastructure/, Compose, architecture/security/deployment documentation and integration.
+- Member 2 owns frontend/app/, frontend/components/, frontend/lib/, frontend/locales/ and frontend/tests/. Coordinate frontend dependency changes with Member 1.
 
-Use Node.js 22 or newer. Run `npm test` for automated tests and `npm start` for local development. The browser analysis runs locally, and submitted URLs are never opened or fetched.
+Use Node.js 22+ and Python 3.12+. Run `npm test` for automated tests and `npm start` for local development. Build before `npm run test:e2e`, which uses isolated data. Submitted URLs are never opened, fetched, DNS-resolved or rendered as active links. Fixed-endpoint reputation/AI lookups require explicit consent. No fake provider results or automatic demo accounts. Backend role and ownership checks are mandatory.
 
 ## GitHub coordination
 

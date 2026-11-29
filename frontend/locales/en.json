@@ -1,0 +1,17 @@
+{
+  "home": "Overview",
+  "url": "Website checker",
+  "message": "Message analyzer",
+  "image": "Image analyzer",
+  "learn": "Learning center",
+  "simulator": "Scam simulator",
+  "alerts": "Scam alerts",
+  "community": "Community intelligence",
+  "report": "Report a scam",
+  "dashboard": "My dashboard",
+  "history": "Scan history",
+  "bookmarks": "Saved articles",
+  "settings": "Settings",
+  "signin": "Sign in",
+  "scan": "Analyze"
+}

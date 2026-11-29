@@ -1,15 +1,23 @@
 {
-  "name": "scamshield",
-  "version": "0.1.0",
+  "name": "scamshield-ai",
   "private": true,
-  "type": "module",
+  "version": "2.0.0",
   "engines": {
     "node": ">=22"
   },
+  "workspaces": [
+    "frontend"
+  ],
   "scripts": {
-    "build": "node scripts/build.js",
-    "build:pages": "node scripts/build-pages.js",
-    "start": "node scripts/serve.js",
-    "test": "node --test"
+    "start": "node infrastructure/scripts/dev.mjs",
+    "build": "npm run build -w frontend",
+    "test": "node infrastructure/scripts/test.mjs",
+    "seed": "python -m backend.app.seed",
+    "migrate": "python -m alembic -c backend/alembic.ini upgrade head",
+    "test:e2e": "playwright test --config frontend/playwright.config.ts"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0",
+    "prettier": "3.10.1"
   }
 }
