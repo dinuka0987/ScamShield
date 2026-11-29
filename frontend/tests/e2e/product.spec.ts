@@ -222,6 +222,7 @@ test("guest protected routes and responsive navigation", async ({ page }) => {
   await page.screenshot({
     path: "test-results/message-mobile.png",
     fullPage: true,
+    animations: "disabled",
   });
 });
 test("registration and password recovery give actionable feedback", async ({
